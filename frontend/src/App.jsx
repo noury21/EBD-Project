@@ -1,8 +1,21 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Header from './components/Header';
+import Home from './pages/Home';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import './App.css';
+
 export default function App() {
   return (
-    <main>
-      <h1 id="project-name">GIU App</h1>
-      <p>Academic and campus services for GIU students and staff.</p>
-    </main>
-  )
+    <BrowserRouter>
+      <Header />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        {/* Teammates add their pages here, wrapped in ProtectedRoute, e.g.
+            <Route path="/listings" element={<ProtectedRoute><Listings /></ProtectedRoute>} /> */}
+      </Routes>
+    </BrowserRouter>
+  );
 }
