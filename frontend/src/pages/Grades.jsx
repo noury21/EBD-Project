@@ -4,7 +4,7 @@ import { getGrades, updateGrade, removeGrade } from '../gradesApi';
 
 export default function Grades() {
   const user = JSON.parse(localStorage.getItem('user'));
-  const isLecturer = user.role === 'lecturer';
+  const isLecturer = ['lecturer', 'ta'].includes(user.role);
 
   const [grades, setGrades] = useState([]);
   const [loading, setLoading] = useState(true);

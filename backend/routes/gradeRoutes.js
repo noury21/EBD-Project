@@ -14,9 +14,9 @@ const router = express.Router();
 router.use(protect);
 
 router.get('/', handleGetAll);
-router.get('/students', allowRoles('lecturer'), handleGetStudents);
-router.post('/', allowRoles('lecturer'), handleCreate);
-router.put('/:id', allowRoles('lecturer'), handleUpdate);
-router.delete('/:id', allowRoles('lecturer'), handleDelete);
+router.get('/students', allowRoles('lecturer', 'ta'), handleGetStudents);
+router.post('/', allowRoles('lecturer', 'ta'), handleCreate);
+router.put('/:id', allowRoles('lecturer', 'ta'), handleUpdate);
+router.delete('/:id', allowRoles('lecturer', 'ta'), handleDelete);
 
 export default router;
