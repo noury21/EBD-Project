@@ -20,6 +20,8 @@ export default function Header() {
       <nav className="header-nav">
         {user ? (
           <>
+            <Link to="/grades">Grades</Link>
+            {user.role === 'lecturer' && <Link to="/grades/add">Add a grade</Link>}
             <span>Hello, {user.name}</span>
             <button onClick={handleLogout}>Log out</button>
           </>

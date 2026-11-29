@@ -4,6 +4,10 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import './App.css';
+import Grades from './pages/Grades';
+import AddGrade from './pages/AddGrade';
+import ProtectedRoute from './components/ProtectedRoute';
+
 
 export default function App() {
   return (
@@ -13,8 +17,10 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        {/* Teammates add their pages here, wrapped in ProtectedRoute, e.g.
-            <Route path="/listings" element={<ProtectedRoute><Listings /></ProtectedRoute>} /> */}
+                <Route path="/grades" element={<ProtectedRoute><Grades /></ProtectedRoute>} />
+        <Route path="/grades/add" element={<ProtectedRoute><AddGrade /></ProtectedRoute>} />
+      {/* Teammates add their pages here, wrapped in ProtectedRoute, e.g.
+      <Route path="/listings" element={<ProtectedRoute><Listings /></ProtectedRoute>} /> */}
       </Routes>
     </BrowserRouter>
   );

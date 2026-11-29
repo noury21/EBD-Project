@@ -23,3 +23,14 @@
 .auth-form button { padding: 10px; font-size: 1rem; }
 .auth-form button { cursor: pointer; }
 .error { color: #b00020; }
+
+/* Grades (use case 2) */
+.page-wide { max-width: 900px; }
+.auth-form select { padding: 10px; font-size: 1rem; }
+.filters { display: flex; gap: 12px; margin-bottom: 16px; }
+.filters select { padding: 8px; }
+.grades { width: 100%; border-collapse: collapse; background: white; }
+.grades th, .grades td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eee; }
+.grades input { width: 70px; padding: 4px; }
+.grades button { cursor: pointer; padding: 4px 10px; }
+.grades button + button { margin-left: 8px; }
