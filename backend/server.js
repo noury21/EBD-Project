@@ -1,22 +1,24 @@
 import express from 'express';
-import mongoose from 'mongoose';
-import 'dotenv/config'; 
+import cors from 'cors';
+import 'dotenv/config';
+import connectDB from './db.js';
+import authRoutes from './routes/authRoutes.js';
 
 const app = express();
 
+app.use(cors());         // allow the React app (port 5173) to call the API
+app.use(express.json()); // read JSON request bodies into req.body
 
-
-app.use(express.json());
-
+// Milestone 1 check
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
 
+// Use case 1: registration and login
+app.use('/api/auth', authRoutes);
 
 if (process.env.MONGODB_URI) {
-  mongoose.connect(process.env.MONGODB_URI)
-    .then(() => console.log('Connected to MongoDB Atlas successfully!'))
-    .catch((err) => console.error('MongoDB connection error:', err));
+  connectDB();
 }
 
 const port = process.env.PORT || 3000;
