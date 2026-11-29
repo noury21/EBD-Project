@@ -59,7 +59,7 @@ export default function Grades() {
 
   return (
     <main className="page page-wide">
-      <h2>{isLecturer ? 'Grades I entered' : 'My grades'}</h2>
+      <h2>{isLecturer ? 'Students grades' : 'My grades'}</h2>
 
       <div className="filters">
         <select value={semester} onChange={(e) => setSemester(e.target.value)}>
