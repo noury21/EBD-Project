@@ -125,14 +125,16 @@ const attendanceSessionSchema = new mongoose.Schema({
 
 ```js
 const academicRequestSchema = new mongoose.Schema({
-  student: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  examDetails: { type: String, required: true },
-  reason: { type: String, required: true },
-  supportingDocumentLink: { type: String, required: true },
+  student: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  examDetails: { type: String, required: true, trim: true, maxlength: 200 },
+  reason: { type: String, required: true, trim: true, maxlength: 2000 },
+  supportingDocumentLink: { type: String, required: true, trim: true, maxlength: 2048 },
   requestType: { type: String, enum: ['Excuse', 'Make-up Registration'], required: true },
-  status: { type: String, enum: ['Pending', 'Approved', 'Rejected'], default: 'Pending' }
+  status: { type: String, enum: ['Pending', 'Approved', 'Rejected', 'Withdrawn'], default: 'Pending' }
 }, { timestamps: true });
 ```
+`Make-up Registration` means the student submitted an excuse and also requested a make-up exam. A withdrawn request stays visible in the student's history.
+
 ### Listing
 
 ```js

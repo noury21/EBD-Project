@@ -6,6 +6,7 @@ import Register from './pages/Register';
 import './App.css';
 import Grades from './pages/Grades';
 import AddGrade from './pages/AddGrade';
+import AcademicRequests from './pages/AcademicRequests';
 import ProtectedRoute from './components/ProtectedRoute';
 
 
@@ -19,6 +20,10 @@ export default function App() {
         <Route path="/register" element={<Register />} />
                 <Route path="/grades" element={<ProtectedRoute><Grades /></ProtectedRoute>} />
         <Route path="/grades/add" element={<ProtectedRoute roles={['lecturer']}><AddGrade /></ProtectedRoute>} />
+        <Route
+          path="/academic-requests"
+          element={<ProtectedRoute roles={['student']}><AcademicRequests /></ProtectedRoute>}
+        />
       {/* Teammates add their pages here, wrapped in ProtectedRoute, e.g.
       <Route path="/listings" element={<ProtectedRoute><Listings /></ProtectedRoute>} /> */}
       </Routes>

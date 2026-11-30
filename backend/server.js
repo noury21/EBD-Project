@@ -4,6 +4,7 @@ import 'dotenv/config';
 import connectDB from './db.js';
 import authRoutes from './routes/authRoutes.js';
 import gradeRoutes from './routes/gradeRoutes.js';
+import academicRequestRoutes from './routes/academicRequestRoutes.js';
 
 const app = express();
 
@@ -20,6 +21,9 @@ app.use('/api/auth', authRoutes);
 
 // Use case 2: enter and check grades
 app.use('/api/grades', gradeRoutes);
+
+// Use case 4: submit and manage exam requests
+app.use('/api/academic-requests', academicRequestRoutes);
 
 if (process.env.MONGODB_URI) {
   connectDB();
