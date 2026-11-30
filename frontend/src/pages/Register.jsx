@@ -6,7 +6,6 @@ export default function Register() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('');
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
@@ -18,7 +17,7 @@ export default function Register() {
       const res = await fetch(`${API_URL}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password, role }),
+        body: JSON.stringify({ name, email, password }),
       });
       const data = await res.json();
 
@@ -49,19 +48,6 @@ export default function Register() {
 
         <label>Password</label>
         <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
-
-        <label htmlFor="register-role">Role</label>
-        <select
-          id="register-role"
-          value={role}
-          onChange={(e) => setRole(e.target.value)}
-          required
-        >
-          <option value="" disabled>Select your role</option>
-          <option value="student">Student</option>
-          <option value="ta">Teaching Assistant (TA)</option>
-          <option value="lecturer">Doctor / Lecturer</option>
-        </select>
 
         <button type="submit">Register</button>
         {error && <p className="error">{error}</p>}

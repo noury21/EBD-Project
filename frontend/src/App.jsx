@@ -18,7 +18,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
                 <Route path="/grades" element={<ProtectedRoute><Grades /></ProtectedRoute>} />
-        <Route path="/grades/add" element={<ProtectedRoute roles={['lecturer', 'ta']}><AddGrade /></ProtectedRoute>} />
+        <Route path="/grades/add" element={<ProtectedRoute roles={['lecturer']}><AddGrade /></ProtectedRoute>} />
       {/* Teammates add their pages here, wrapped in ProtectedRoute, e.g.
       <Route path="/listings" element={<ProtectedRoute><Listings /></ProtectedRoute>} /> */}
       </Routes>

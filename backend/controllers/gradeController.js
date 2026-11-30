@@ -17,7 +17,7 @@ const isValidGrade = (gradeValue, maxGrade) => {
 // A lecturer gets the grades they entered. A student gets only their own.
 export const handleGetAll = async (req, res) => {
   try {
-    const grades = ['lecturer', 'ta'].includes(req.user.role)
+    const grades = req.user.role === 'lecturer'
       ? await getGradesByLecturer(req.user._id)
       : await getGradesByStudent(req.user._id);
 

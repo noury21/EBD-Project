@@ -1,13 +1,39 @@
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { API_URL } from '../api';
 
 export default function Header() {
   const navigate = useNavigate();
-  useLocation(); // re-render on every page change so the name updates after login/logout
-  const user = JSON.parse(localStorage.getItem('user'));
+  const location = useLocation();
+  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user') || 'null'));
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setUser(null);
+      return;
+    }
+
+    fetch(`${API_URL}/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        setUser(data.user);
+      })
+      .catch(() => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        setUser(null);
+      });
+  }, [location.pathname]);
 
   function handleLogout() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    setUser(null);
     navigate('/login');
   }
 
@@ -21,7 +47,7 @@ export default function Header() {
         {user ? (
           <>
             <Link to="/grades">Grades</Link>
-            {['lecturer', 'ta'].includes(user.role) && <Link to="/grades/add">Add a grade</Link>}
+            {user.role === 'lecturer' && <Link to="/grades/add">Add a grade</Link>}
             <span>Hello, {user.name}</span>
             <button onClick={handleLogout}>Log out</button>
           </>

@@ -12,17 +12,13 @@ const publicUser = (user) => {
   return { id: user._id, name: user.name, email: user.email, role: user.role };
 };
 
-// POST /api/auth/register   body: { name, email, password, role }
+// POST /api/auth/register   body: { name, email, password }
 export const register = async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password } = req.body;
 
-    if (!name || !email || !password || !role) {
-      return res.status(400).json({ message: 'Name, email, password and role are required' });
-    }
-
-    if (!['student', 'ta', 'lecturer'].includes(role)) {
-      return res.status(400).json({ message: 'Invalid role' });
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: 'Name, email and password are required' });
     }
 
     const existingUser = await User.findOne({ email });
@@ -31,7 +27,7 @@ export const register = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await User.create({ name, email, password: hashedPassword, role });
+    const user = await User.create({ name, email, password: hashedPassword });
 
     res.status(201).json({ token: createToken(user), user: publicUser(user) });
   } catch (err) {
