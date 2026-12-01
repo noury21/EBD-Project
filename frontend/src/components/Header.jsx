@@ -47,6 +47,7 @@ export default function Header() {
         {user ? (
           <>
             <Link to="/grades">Grades</Link>
+            {user.role === 'student' && <Link to="/academic-requests">Exam Requests</Link>}
             {user.role === 'lecturer' && <Link to="/grades/add">Add a grade</Link>}
             <span>Hello, {user.name}</span>
             <button onClick={handleLogout}>Log out</button>

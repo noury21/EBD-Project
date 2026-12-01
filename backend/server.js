@@ -5,6 +5,8 @@ import connectDB from './db.js';
 import authRoutes from './routes/authRoutes.js';
 import gradeRoutes from './routes/gradeRoutes.js';
 import listingRoutes from './routes/listingRoutes.js';
+import academicRequestRoutes from './routes/academicRequestRoutes.js';
+
 const app = express();
 
 app.use(cors());         // allow the React app (port 5173) to call the API
@@ -22,6 +24,10 @@ app.use('/api/auth', authRoutes);
 app.use('/api/grades', gradeRoutes);
 // Use case 5: sell items on the marketplace
 app.use('/api/listings', listingRoutes);
+
+// Use case 4: submit and manage exam requests
+app.use('/api/academic-requests', academicRequestRoutes);
+
 if (process.env.MONGODB_URI) {
   connectDB();
 }
