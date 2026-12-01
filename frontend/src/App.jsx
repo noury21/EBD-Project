@@ -7,13 +7,14 @@ import './App.css';
 import Grades from './pages/Grades';
 import AddGrade from './pages/AddGrade';
 import ProtectedRoute from './components/ProtectedRoute';
-
+import Marketplace from './pages/Marketplace.jsx';
 
 export default function App() {
   return (
     <BrowserRouter>
       <Header />
       <Routes>
+      <Route path="/marketplace" element={<Marketplace />} />
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
