@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
+import { API_URL } from '../api';
 
-// NOTE: match these two lines to how the rest of the frontend does it
-const API_URL = 'http://localhost:3000/api/listings';
+const LISTINGS_URL = `${API_URL}/listings`;
 const getToken = () => localStorage.getItem('token');
-
 const CONDITIONS = ['New', 'Like new', 'Good', 'Fair', 'Poor'];
 
 const emptyForm = {
@@ -15,7 +14,7 @@ const emptyForm = {
 
 // Calls the backend with the logged-in user's token
 const api = async (path, method = 'GET', body) => {
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(`${LISTINGS_URL}${path}`, {
     method,
     headers: {
       'Content-Type': 'application/json',
