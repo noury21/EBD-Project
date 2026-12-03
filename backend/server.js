@@ -6,6 +6,7 @@ import authRoutes from './routes/authRoutes.js';
 import gradeRoutes from './routes/gradeRoutes.js';
 import listingRoutes from './routes/listingRoutes.js';
 import academicRequestRoutes from './routes/academicRequestRoutes.js';
+import attendanceRoutes from './routes/attendanceRoutes.js';
 
 const app = express();
 
@@ -27,6 +28,9 @@ app.use('/api/listings', listingRoutes);
 
 // Use case 4: submit and manage exam requests
 app.use('/api/academic-requests', academicRequestRoutes);
+
+// Use case 3: mark and show attendance
+app.use('/api/attendance', attendanceRoutes);
 
 if (process.env.MONGODB_URI) {
   connectDB();
