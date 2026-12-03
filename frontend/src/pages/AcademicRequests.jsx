@@ -83,10 +83,23 @@ export default function AcademicRequests() {
 
   function submit(event) {
     event.preventDefault();
+    const supportingDocumentLink = form.supportingDocumentLink.trim();
+    const hasWebAddress = /^https?:\/\/[^\s/\\?#]/i.test(supportingDocumentLink)
+      && !/[\s\\]/.test(supportingDocumentLink);
+    const documentUrl = hasWebAddress && URL.canParse(supportingDocumentLink)
+      ? new URL(supportingDocumentLink)
+      : null;
+    if (!documentUrl || documentUrl.username || documentUrl.password || documentUrl.href.length > 2048) {
+      setMessage('');
+      setError('Enter a valid HTTP or HTTPS supporting-document link.');
+      event.currentTarget.elements.namedItem('supportingDocumentLink').focus();
+      return;
+    }
+
     const fields = {
       examDetails: `${form.examType}: ${form.courseDetails.trim()}`,
       reason: form.reason,
-      supportingDocumentLink: form.supportingDocumentLink,
+      supportingDocumentLink,
       requestType: form.makeUp ? 'Make-up Registration' : 'Excuse',
     };
 
