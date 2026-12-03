@@ -15,8 +15,10 @@ export function validateRequest(req, res, next) {
     return res.status(400).json({ message: 'Enter a reason of up to 2,000 characters.' });
   }
 
-  const url = URL.canParse(link) ? new URL(link) : null;
-  if (!/^https?:\/\//i.test(link) || !url || url.username || url.password || url.href.length > 2048) {
+  // URL parsing can silently repair missing hosts or backslashes in pasted links.
+  const hasWebAddress = /^https?:\/\/[^\s/\\?#]/i.test(link) && !/[\s\\]/.test(link);
+  const url = hasWebAddress && URL.canParse(link) ? new URL(link) : null;
+  if (!url || url.username || url.password || url.href.length > 2048) {
     return res.status(400).json({ message: 'Enter a valid HTTP or HTTPS supporting-document link.' });
   }
   if (!requestTypes.includes(body.requestType)) {
