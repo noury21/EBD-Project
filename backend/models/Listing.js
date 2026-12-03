@@ -2,10 +2,10 @@ import mongoose from 'mongoose';
 
 const listingSchema = new mongoose.Schema({
   seller: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  itemDetails: { type: String, required: true },
-  price: { type: Number, required: true },
-  condition: { type: String, required: true },
-  contactInformation: { type: String, required: true },
+  itemDetails: { type: String, required: true, trim: true, maxlength: 1000 },
+  price: { type: Number, required: true, min: 0 },
+  condition: { type: String, required: true, trim: true },
+  contactInformation: { type: String, required: true, trim: true },
   availabilityStatus: { type: String, enum: ['Available', 'Sold'], default: 'Available' }
 }, { timestamps: true });
 
