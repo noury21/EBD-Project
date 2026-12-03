@@ -9,6 +9,8 @@ import AddGrade from './pages/AddGrade';
 import AcademicRequests from './pages/AcademicRequests';
 import ProtectedRoute from './components/ProtectedRoute';
 import Marketplace from './pages/Marketplace.jsx';
+import Attendance from './pages/Attendance';
+
 
 export default function App() {
   return (
@@ -24,6 +26,10 @@ export default function App() {
         <Route
           path="/academic-requests"
           element={<ProtectedRoute roles={['student']}><AcademicRequests /></ProtectedRoute>}
+        />
+                <Route
+          path="/attendance"
+          element={<ProtectedRoute roles={['ta', 'student']}><Attendance /></ProtectedRoute>}
         />
       {/* Teammates add their pages here, wrapped in ProtectedRoute, e.g.
       <Route path="/listings" element={<ProtectedRoute><Listings /></ProtectedRoute>} /> */}

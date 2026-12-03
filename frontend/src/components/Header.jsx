@@ -50,6 +50,7 @@ export default function Header() {
             {user.role === 'student' && <Link to="/academic-requests">Exam Requests</Link>}
             {user.role === 'student' && <Link to="/marketplace">Marketplace</Link>}
             {user.role === 'lecturer' && <Link to="/grades/add">Add a grade</Link>}
+                        {(user.role === 'student' || user.role === 'ta') && <Link to="/attendance">Attendance</Link>}
             <span>Hello, {user.name}</span>
             <button onClick={handleLogout}>Log out</button>
           </>
