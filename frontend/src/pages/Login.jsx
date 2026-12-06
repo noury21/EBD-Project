@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { API_URL } from '../api';
 
 export default function Login() {
@@ -47,7 +47,7 @@ export default function Login() {
         <button type="submit">Log in</button>
         {error && <p className="error">{error}</p>}
 
-        <p>No account yet? <Link to="/register">Register</Link></p>
+        <p>Accounts are issued by the university. Ask your administrator if you do not have one.</p>
       </form>
     </main>
   );

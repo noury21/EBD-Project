@@ -17,7 +17,7 @@
 /* Page content */
 .page { max-width: 420px; margin: 40px auto; padding: 0 16px; }
 
-/* Login and register forms */
+/* Login and other forms */
 .auth-form { display: flex; flex-direction: column; gap: 8px; }
 .auth-form input,
 .auth-form button { padding: 10px; font-size: 1rem; }

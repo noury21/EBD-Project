@@ -40,7 +40,7 @@ export default function Home() {
           <h2>Welcome to GIU App</h2>
           <p>Academic and campus services for GIU students and staff.</p>
           <p>
-            <Link to="/login">Log in</Link> or <Link to="/register">register</Link> to start.
+            <Link to="/login">Log in</Link> with the account the university gave you.
           </p>
         </>
       )}
