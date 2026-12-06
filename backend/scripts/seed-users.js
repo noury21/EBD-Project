@@ -1,0 +1,50 @@
+import 'dotenv/config';
+import fs from 'node:fs';
+import mongoose from 'mongoose';
+import { createAccount } from './userAccounts.js';
+
+// Test accounts for development. Running the script again skips emails that already exist.
+const TEST_USERS = [
+  { name: 'Dr. Test Lecturer', email: 'lecturer1@test.giu.edu', role: 'lecturer' },
+  { name: 'Dr. Second Lecturer', email: 'lecturer2@test.giu.edu', role: 'lecturer' },
+  { name: 'Test TA One', email: 'ta1@test.giu.edu', role: 'ta' },
+  { name: 'Test TA Two', email: 'ta2@test.giu.edu', role: 'ta' },
+  { name: 'Student One', email: 'student1@test.giu.edu', role: 'student' },
+  { name: 'Student Two', email: 'student2@test.giu.edu', role: 'student' },
+  { name: 'Student Three', email: 'student3@test.giu.edu', role: 'student' },
+  { name: 'Student Four', email: 'student4@test.giu.edu', role: 'student' },
+  { name: 'Student Five', email: 'student5@test.giu.edu', role: 'student' },
+  { name: 'Student Six', email: 'student6@test.giu.edu', role: 'student' },
+];
+
+// Where the new passwords are saved (ignored by git, see .gitignore)
+const OUTPUT_FILE = new URL('../test-users.credentials.txt', import.meta.url);
+
+if (!process.env.MONGODB_URI) {
+  console.error('MONGODB_URI is missing from backend/.env');
+  process.exit(1);
+}
+
+try {
+  await mongoose.connect(process.env.MONGODB_URI);
+
+  const created = [];
+  for (const user of TEST_USERS) {
+    const password = await createAccount(user);
+    if (password) {
+      created.push({ ...user, password });
+    } else {
+      console.log(`Skipped ${user.email}: already exists (password unchanged)`);
+    }
+  }
+
+  if (created.length > 0) {
+    const lines = created.map((u) => `${u.role.padEnd(9)} ${u.email.padEnd(26)} ${u.password}   ${u.name}`);
+    const text = `Created ${new Date().toISOString()}\n${lines.join('\n')}\n\n`;
+    fs.appendFileSync(OUTPUT_FILE, text);
+    console.log(`\nCreated ${created.length} users:\n${lines.join('\n')}`);
+    console.log(`\nSaved to backend/test-users.credentials.txt (not committed to git)`);
+  }
+} finally {
+  await mongoose.disconnect();
+}
