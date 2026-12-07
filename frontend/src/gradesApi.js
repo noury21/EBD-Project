@@ -23,6 +23,11 @@ export function getStudents() {
   return send('/students');
 }
 
+// The courses the logged-in lecturer is assigned to: [{ courseName, group }]
+export function getMyCourses() {
+  return send('/my-courses');
+}
+
 export function createGrade(grade) {
   return send('', { method: 'POST', body: JSON.stringify(grade) });
 }

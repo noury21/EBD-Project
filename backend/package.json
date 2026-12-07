@@ -10,7 +10,8 @@
     "set-role": "node scripts/set-user-role.js",
     "create-user": "node scripts/create-user.js",
     "seed-users": "node scripts/seed-users.js",
-    "seed-campus": "node scripts/seed-campus.js"
+    "seed-campus": "node scripts/seed-campus.js",
+    "assign-course": "node scripts/assign-course.js"
   },
   "keywords": [],
   "author": "",

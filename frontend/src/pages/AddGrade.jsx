@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { getStudents, createGrade } from '../gradesApi';
-import { COURSES, GRADE_TYPES, recentSemesters } from './campus/courses';
+import { getStudents, getMyCourses, createGrade } from '../gradesApi';
+import { COURSE_CODES, GRADE_TYPES, recentSemesters, courseLabel } from './campus/courses';
 
 export default function AddGrade() {
   const [students, setStudents] = useState([]);
   // One piece of state per input
   const [student, setStudent] = useState('');
+  // The courses this lecturer is assigned to: [{ courseName, group }]
+  const [assignments, setAssignments] = useState(null);
   const [courseName, setCourseName] = useState('');
   const [semester, setSemester] = useState(recentSemesters()[0]);
   const [type, setType] = useState('Quiz');
@@ -20,6 +22,9 @@ export default function AddGrade() {
   useEffect(() => {
     getStudents()
       .then((data) => setStudents(data))
+      .catch((err) => setError(err.message));
+    getMyCourses()
+      .then((data) => setAssignments(data))
       .catch((err) => setError(err.message));
   }, []);
 
@@ -44,6 +49,15 @@ export default function AddGrade() {
       setError(err.message);
     }
   }
+
+  // Each assigned course once, in code order (BINF 501 first) like the portal
+  const myCourses = [...new Set((assignments ?? []).map((a) => a.courseName))]
+    .sort((a, b) => (COURSE_CODES[a] ?? `~${a}`).localeCompare(COURSE_CODES[b] ?? `~${b}`));
+  // "all groups" or "T1, T3": the groups of a course the lecturer teaches
+  const groupsOf = (c) => {
+    const groups = assignments.filter((a) => a.courseName === c).map((a) => a.group);
+    return groups.includes('All') ? 'all groups' : groups.join(', ');
+  };
 
   // One option per student
   const options = students.map((s) => (
@@ -74,8 +88,15 @@ export default function AddGrade() {
           <label htmlFor="grade-course">Course</label>
           <select id="grade-course" value={courseName} onChange={(e) => setCourseName(e.target.value)} required>
             <option value="">Choose a course</option>
-            {COURSES.map((c) => <option key={c}>{c}</option>)}
+            {myCourses.map((c) => (
+              <option key={c} value={c}>
+                {courseLabel(c, semester)} ({groupsOf(c)})
+              </option>
+            ))}
           </select>
+          {assignments && myCourses.length === 0 && (
+            <span className="hint">You are not assigned to any course yet, so you cannot add grades. Ask the administration to assign your courses.</span>
+          )}
         </div>
 
         <div className="field-row">

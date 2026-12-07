@@ -9,7 +9,20 @@ export default function GradeRow({ grade, isLecturer, showCourse = true, onEdit,
 
   async function handleSave() {
     try {
-      await onEdit(grade._id, { gradeValue: Number(value) });
+      // Prevent saving an empty value (value is a number until the box is edited)
+      if (String(value).trim() === '') {
+        alert('Grade cannot be empty.');
+        return;
+      }
+
+      // Convert and validate the number
+      const newGrade = Number(value);
+      if (!Number.isFinite(newGrade)) {
+        alert('Please enter a valid number.');
+        return;
+      }
+
+      await onEdit(grade._id, { gradeValue: newGrade });
       setEditing(false);
     } catch (err) {
       alert(err.message);

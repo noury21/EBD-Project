@@ -39,6 +39,12 @@ export const handleGetStudents = async (req, res) => {
   }
 };
 
+// GET /api/grades/my-courses   (lecturers only)
+// The courses this lecturer is assigned to, for the course dropdown
+export const handleGetMyCourses = (req, res) => {
+  res.status(200).json(req.user.assignments ?? []);
+};
+
 // POST /api/grades   (lecturers only)
 // body: { student, courseName, semester, type, title, gradeValue, maxGrade }
 export const handleCreate = async (req, res) => {
@@ -49,6 +55,11 @@ export const handleCreate = async (req, res) => {
 
     if (!student || !courseName || !semester || !type || gradeValue === undefined) {
       return res.status(400).json({ message: 'Student, course, semester, type and grade are required' });
+    }
+    // A lecturer can only grade the courses they are assigned to
+    const isAssigned = req.user.assignments?.some((assignment) => assignment.courseName === courseName);
+    if (!isAssigned) {
+      return res.status(403).json({ message: 'You are not assigned to this course.' });
     }
     if (!GRADE_TYPES.includes(type)) {
       return res.status(400).json({ message: `Type must be one of: ${GRADE_TYPES.join(', ')}` });

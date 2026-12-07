@@ -19,12 +19,12 @@ export const generatePassword = (length = 12) => {
 
 // Creates one account and returns its password in plain text, so it can be handed out.
 // Returns null if the email is already taken (the existing account is not touched).
-export const createAccount = async ({ name, email, role }) => {
+export const createAccount = async ({ name, email, role, assignments = [] }) => {
   const cleanEmail = email.trim().toLowerCase();
   if (await User.exists({ email: cleanEmail })) return null;
 
   const password = generatePassword();
   const hashedPassword = await bcrypt.hash(password, 10);
-  await User.create({ name: name.trim(), email: cleanEmail, password: hashedPassword, role });
+  await User.create({ name: name.trim(), email: cleanEmail, password: hashedPassword, role, assignments });
   return password;
 };

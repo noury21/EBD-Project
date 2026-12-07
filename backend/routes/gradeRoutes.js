@@ -3,6 +3,7 @@ import { protect, allowRoles } from '../middleware/auth.js';
 import {
   handleGetAll,
   handleGetStudents,
+  handleGetMyCourses,
   handleCreate,
   handleUpdate,
   handleDelete,
@@ -15,6 +16,7 @@ router.use(protect);
 
 router.get('/', handleGetAll);
 router.get('/students', allowRoles('lecturer'), handleGetStudents);
+router.get('/my-courses', allowRoles('lecturer'), handleGetMyCourses);
 router.post('/', allowRoles('lecturer'), handleCreate);
 router.put('/:id', allowRoles('lecturer'), handleUpdate);
 router.delete('/:id', allowRoles('lecturer'), handleDelete);

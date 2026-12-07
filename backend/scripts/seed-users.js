@@ -1,12 +1,19 @@
 import 'dotenv/config';
 import fs from 'node:fs';
 import mongoose from 'mongoose';
+import User from '../models/User.js';
 import { createAccount } from './userAccounts.js';
+
+// The courses each test lecturer teaches (to all groups). A lecturer can only grade these.
+const ALL = 'All';
+const LECTURER_ONE_COURSES = ['Research Methodology', 'Auditing Analytics', 'Electronic Business Development', 'FinTech', 'Operation Management', 'AI in Business', 'Database'];
+const LECTURER_TWO_COURSES = ['FinTech', 'Operation Management', 'AI in Business'];
+const teaches = (courses) => courses.map((courseName) => ({ courseName, group: ALL }));
 
 // Test accounts for development. Running the script again skips emails that already exist.
 const TEST_USERS = [
-  { name: 'Dr. Test Lecturer', email: 'lecturer1@test.giu.edu', role: 'lecturer' },
-  { name: 'Dr. Second Lecturer', email: 'lecturer2@test.giu.edu', role: 'lecturer' },
+  { name: 'Dr. Test Lecturer', email: 'lecturer1@test.giu.edu', role: 'lecturer', assignments: teaches(LECTURER_ONE_COURSES) },
+  { name: 'Dr. Second Lecturer', email: 'lecturer2@test.giu.edu', role: 'lecturer', assignments: teaches(LECTURER_TWO_COURSES) },
   { name: 'Test TA One', email: 'ta1@test.giu.edu', role: 'ta' },
   { name: 'Test TA Two', email: 'ta2@test.giu.edu', role: 'ta' },
   { name: 'Student One', email: 'student1@test.giu.edu', role: 'student' },
@@ -36,6 +43,14 @@ try {
       created.push({ ...user, password });
     } else {
       console.log(`Skipped ${user.email}: already exists (password unchanged)`);
+      // An existing lecturer with no courses yet gets their test courses
+      if (user.assignments) {
+        const given = await User.updateOne(
+          { email: user.email, $or: [{ assignments: { $exists: false } }, { assignments: { $size: 0 } }] },
+          { $set: { assignments: user.assignments } }
+        );
+        if (given.modifiedCount > 0) console.log(`  Assigned ${user.assignments.length} courses to ${user.email}`);
+      }
     }
   }
 
