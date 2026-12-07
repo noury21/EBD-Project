@@ -59,6 +59,9 @@ export default function Header() {
               {(user.role === 'student' || user.role === 'ta') && <NavLink to="/attendance">Attendance</NavLink>}
               {user.role === 'student' && <NavLink to="/academic-requests">Exam Requests</NavLink>}
               {user.role === 'student' && <NavLink to="/marketplace">Marketplace</NavLink>}
+              {/* Campus life: open to everyone */}
+              <NavLink to="/food">Food court</NavLink>
+              <NavLink to="/carpool">Carpooling</NavLink>
               <NavLink to="/services">Services</NavLink>
               <span className="header-user">
                 <span className="avatar" aria-hidden="true">{user.name?.charAt(0).toUpperCase()}</span>

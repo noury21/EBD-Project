@@ -14,7 +14,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  max-width: 1000px;
+  max-width: 1240px; /* wider than the pages, so a student's menu fits on one line */
   margin: 0 auto;
   padding: 12px 16px;
 }
@@ -46,11 +46,11 @@
 .header-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 2px;
   align-items: center;
 }
 .header-nav a {
-  padding: 6px 12px;
+  padding: 6px 10px;
   border-radius: 999px;
   color: rgba(255, 255, 255, 0.75);
   font-weight: 600;

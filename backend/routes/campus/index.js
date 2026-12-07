@@ -95,7 +95,7 @@ export const campusRoutes = {
     r.get('/:id/registrations', allowRoles(...STAFF), events.listEventRegistrations);
   }),
   '/api/carpool': router((r) => {
-    r.use(allowRoles('student', 'ta', 'lecturer'));
+    r.use(allowRoles(...EVERYONE));
     r.get('/', carpool.listRides);
     r.post('/', carpool.offerRide);
     r.patch('/:id/cancel', carpool.cancelRide);

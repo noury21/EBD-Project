@@ -35,7 +35,7 @@ GIU App is a university services web application for students and staff (TAs and
 - Students can view their course schedules and the timetable of their tutorial group (T1 to T10; lectures are for all groups), and submit group-change requests.
 - Students and staff can order ahead from the campus food court stores (Essen, Bimbo, Demsh2, Loaded, Puro, Seven Two, Gad, Muliri), for example during a tutorial, choose a pickup time, and collect the order at the counter with a pickup code instead of queueing.
 - Students and staff can reserve food court tables and manage or cancel their reservations.
-- Additional university services: exam-seat assignment, online assessments, remarking requests, course evaluations, financial requests, course-work grades, summer and language course registration, thesis and internship services, bus and trip reservations, event registration, and carpooling.
+- Additional university services: exam-seat assignment, online assessments, remarking requests, course evaluations, financial requests, course-work grades, summer and language course registration, thesis and internship services, and event registration. Food court ordering and carpooling are open to everyone and are linked from the top menu.
 
 The schedules, food court ordering and the additional services above are built as extra campus services, beyond the five course use cases (see 3.4). Food court table reservations, bus and trip reservations, staff review of exam requests, marketplace purchase requests, transcripts and course assignment are not built.
 
@@ -82,7 +82,7 @@ These are not part of the five graded use cases. They open from **Services** in 
 | Financial requests | Ask for an installment plan, refund, scholarship or fee waiver | | | Approve or reject |
 | Food court | Order ahead from one store, choose a pickup time, get a pickup code, follow and cancel orders | Same as students | Same as students | Run each store's pickup queue, add items, hide items |
 | Events | Register or cancel | Register; organise events and see the guest list | Same as TAs | Same as TAs, for any event |
-| Carpooling | Offer a ride, join or leave one, cancel own ride | Same as students | Same as students | |
+| Carpooling | Offer a ride, join or leave one, cancel own ride | Same as students | Same as students | Same as students |
 
 ## 4. Who owns what
 

@@ -13,7 +13,7 @@ export const CAMPUS_SERVICES = [
   { path: '/financial', icon: '💳', title: 'Financial requests', text: 'Installments, refunds and scholarships.', group: 'Academic', roles: ['student', 'admin'] },
   { path: '/food', icon: '🍔', title: 'Food court', text: 'Order ahead from Essen, Puro, Gad and more, then just pick it up.', group: 'Food court', roles: ['student', 'ta', 'lecturer', 'admin'] },
   { path: '/events', icon: '🎉', title: 'Events', text: 'Register for talks, fairs and more.', group: 'Campus life', roles: ['student', 'ta', 'lecturer', 'admin'] },
-  { path: '/carpool', icon: '🚗', title: 'Carpooling', text: 'Share a ride to campus.', group: 'Campus life', roles: ['student', 'ta', 'lecturer'] },
+  { path: '/carpool', icon: '🚗', title: 'Carpooling', text: 'Share a ride to campus.', group: 'Campus life', roles: ['student', 'ta', 'lecturer', 'admin'] },
 ];
 
 export const servicesFor = (role) => CAMPUS_SERVICES.filter((s) => s.roles.includes(role));
