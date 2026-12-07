@@ -10,6 +10,7 @@ import {
 
 const router = express.Router();
 
+// All request actions require a student account. Staff review is outside use case 4.
 router.use(protect, allowRoles('student'));
 
 router.param('id', (req, res, next, id) => {

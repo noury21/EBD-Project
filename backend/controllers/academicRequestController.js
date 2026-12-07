@@ -25,6 +25,7 @@ export function validateRequest(req, res, next) {
     return res.status(400).json({ message: 'Invalid request type.' });
   }
 
+  // Only accept editable fields; the server controls the student and status.
   req.requestFields = {
     examDetails,
     reason,
@@ -35,6 +36,7 @@ export function validateRequest(req, res, next) {
 }
 
 export async function listRequests(req, res) {
+  // A student can only see their own requests, including withdrawn requests.
   const requests = await AcademicRequest.find({ student: req.user._id })
     .sort({ createdAt: -1 })
     .lean();
@@ -51,6 +53,8 @@ export async function createRequest(req, res) {
 
 async function updatePendingRequest(req, res, changes) {
   const owned = { _id: req.params.id, student: req.user._id };
+  // Check ownership and Pending status in the write so a changed status cannot
+  // be overwritten between a separate permission check and the update.
   const request = await AcademicRequest.findOneAndUpdate(
     { ...owned, status: 'Pending' },
     { $set: changes },
@@ -58,6 +62,7 @@ async function updatePendingRequest(req, res, changes) {
   );
 
   if (request) return res.json(request);
+  // Do not reveal whether another student's request exists.
   if (await AcademicRequest.exists(owned)) {
     return res.status(409).json({ message: 'Only pending requests can be changed.' });
   }
@@ -69,5 +74,6 @@ export function editRequest(req, res) {
 }
 
 export function withdrawRequest(req, res) {
+  // Keep the request in the student's history instead of deleting it.
   return updatePendingRequest(req, res, { status: 'Withdrawn' });
 }

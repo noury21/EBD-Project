@@ -33,6 +33,7 @@ export default function AcademicRequests() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    // Cancel an unfinished history request when the student leaves this page.
     const controller = new AbortController();
     getAcademicRequests(controller.signal)
       .then(setRequests)
@@ -111,6 +112,7 @@ export default function AcademicRequests() {
       requestType: form.makeUp ? 'Make-up Registration' : 'Excuse',
     };
 
+    // The same form creates a request or saves changes to a pending request.
     if (editingId) {
       return save(() => editAcademicRequest(editingId, fields), 'Request updated.', { reset: true });
     }
