@@ -41,9 +41,19 @@ export const handleGetStudents = async (req, res) => {
 // POST /api/grades   (lecturers only)
 // body: { student, courseName, semester, gradeValue, maxGrade }
 export const handleCreate = async (req, res) => {
+const isAssigned = req.user.assignments?.some(
+  (assignment) => assignment.courseName === courseName
+);
+
+if (!isAssigned) {
+  return res.status(403).json({
+    message: "You are not assigned to this course."
+  });
+}
   try {
-    const { student, courseName, semester, gradeValue, maxGrade } = req.body;
+    const { student, courseName, semester, gradeValue, maxGrade, minGrade } = req.body;
     const max = maxGrade ?? 100;
+    const min = minGrade ?? 0;
 
     if (!student || !courseName || !semester || gradeValue === undefined) {
       return res.status(400).json({ message: 'Student, course, semester and grade are required' });

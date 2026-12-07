@@ -6,6 +6,13 @@ export default function AddGrade() {
   const [students, setStudents] = useState([]);
   // One piece of state per input
   const [student, setStudent] = useState('');
+  const [user] = useState(() => {
+  try {
+    return JSON.parse(localStorage.getItem('user') || 'null');
+  } catch {
+    return null;
+  }
+});
   const [courseName, setCourseName] = useState('');
   const [semester, setSemester] = useState('');
   const [gradeValue, setGradeValue] = useState('');
@@ -67,8 +74,16 @@ export default function AddGrade() {
 
         <div className="field">
           <label htmlFor="grade-course">Course</label>
-          <input id="grade-course" value={courseName} onChange={(e) => setCourseName(e.target.value)} required />
-        </div>
+          <select id="grade-course" value={courseName} onChange={(e) => setCourseName(e.target.value)} required>
+    <option value="">Choose a course</option>
+
+    {user.assignments?.map((assignment, index) => (
+      <option key={index} value={assignment.courseName}>
+        {assignment.courseName} - {assignment.group}
+      </option>
+    ))}
+  </select>
+</div>
 
         <div className="field">
           <label htmlFor="grade-semester">Semester</label>

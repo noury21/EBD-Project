@@ -5,14 +5,29 @@ export default function GradeRow({ grade, isLecturer, onEdit, onDelete }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(grade.gradeValue);
 
-  async function handleSave() {
-    try {
-      await onEdit(grade._id, { gradeValue: Number(value) });
-      setEditing(false);
-    } catch (err) {
-      alert(err.message);
+ async function handleSave() {
+  try {
+    // Prevent saving an empty value
+    if (value.trim() === '') {
+      alert('Grade cannot be empty.');
+      return;
     }
+
+    // Convert and validate the number
+    const newGrade = Number(value);
+
+    if (!Number.isFinite(newGrade)) {
+      alert('Please enter a valid number.');
+      return;
+    }
+
+    await onEdit(grade._id, { gradeValue: newGrade });
+
+    setEditing(false);
+  } catch (err) {
+    alert(err.message);
   }
+}
 
   async function handleDelete() {
     try {
