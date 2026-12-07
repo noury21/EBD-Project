@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { api, currentUser } from '../../campusApi';
-import { useApi, useAction, useForm } from '../../hooks';
+import { api } from '../../campusApi';
+import { useApi, useAction } from '../../hooks';
 import { PageHeader, Notices, ListState, Field, StatusBadge } from '../../components/ui';
 import { money, when } from '../../format';
 
@@ -8,9 +8,6 @@ const CATEGORY_ICONS = { Meals: '🍛', Sandwiches: '🥙', Snacks: '🥨', Drin
 const CATEGORY_ORDER = Object.keys(CATEGORY_ICONS);
 const byCategory = (a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) || a.name.localeCompare(b.name);
 
-export default function FoodCourt() {
-  return currentUser().role === 'admin' ? <FoodCourtAdmin /> : <FoodCourtCustomer />;
-}
 
 // Pickup times every 15 minutes, from at least 15 minutes from now, for the next 6 hours
 function pickupSlots() {
@@ -22,8 +19,9 @@ function pickupSlots() {
 const clock = (date) => new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const storeOf = (order) => order.outlet ?? order.items[0]?.outlet;
 
-// Students and staff: choose a store, order ahead from its menu, pick it up at the counter
-function FoodCourtCustomer() {
+// Everyone: choose a store, order ahead from its menu, pick it up at the counter.
+// The order moves along by itself: Preparing 10 minutes before pickup, Ready at the pickup time.
+export default function FoodCourt() {
   const outlets = useApi('/food/outlets');
   const menu = useApi('/food/menu');
   const orders = useApi('/food/orders/mine');
@@ -217,123 +215,5 @@ function OrderProgress({ status }) {
     <ol className="progress" aria-label={`Order status: ${status}`}>
       {STEPS.map((s, i) => <li key={s} className={i <= at ? 'done' : ''}>{s}</li>)}
     </ol>
-  );
-}
-
-// Administration (store staff): each store's pickup queue and menu
-function FoodCourtAdmin() {
-  const outlets = useApi('/food/outlets');
-  const queue = useApi('/food/orders');
-  const menu = useApi('/food/menu');
-  const action = useAction();
-  const [store, setStore] = useState('All');
-  const [form, change, , setForm] = useForm({ name: '', description: '', category: 'Meals', outlet: 'Essen', price: '' });
-
-  // New orders come in while the page is open
-  const reloadQueue = queue.reload;
-  useEffect(() => {
-    const timer = setInterval(reloadQueue, 30000);
-    return () => clearInterval(timer);
-  }, [reloadQueue]);
-
-  const NEXT = { Placed: 'Preparing', Preparing: 'Ready', Ready: 'Collected' };
-  const inStore = (outlet) => store === 'All' || outlet === store;
-  const openOrders = (queue.data ?? []).filter((o) => inStore(storeOf(o)));
-  const menuItems = [...(menu.data ?? [])].filter((i) => inStore(i.outlet)).sort((a, b) => a.outlet.localeCompare(b.outlet) || byCategory(a, b));
-
-  async function advance(order, status) {
-    const saved = await action.run(() => api(`/food/orders/${order._id}/status`, { method: 'PATCH', body: { status } }), `Order ${order.pickupCode ?? ''} marked ${status}.`);
-    if (saved) queue.setData((list) => (['Collected', 'Cancelled'].includes(status) ? list.filter((o) => o._id !== order._id) : list.map((o) => (o._id === order._id ? saved : o))));
-  }
-
-  async function toggle(item) {
-    const saved = await action.run(() => api(`/food/menu/${item._id}`, { method: 'PATCH', body: { isAvailable: !item.isAvailable } }), `${item.name} is now ${item.isAvailable ? 'hidden from' : 'shown on'} the menu.`);
-    if (saved) menu.setData((list) => list.map((i) => (i._id === item._id ? saved : i)));
-  }
-
-  async function addItem(e) {
-    e.preventDefault();
-    const saved = await action.run(() => api('/food/menu', { method: 'POST', body: { ...form, price: Number(form.price) } }), `Item added to the ${form.outlet} menu.`);
-    if (saved) {
-      menu.setData((list) => [...(list ?? []), saved]);
-      setForm((f) => ({ ...f, name: '', description: '', price: '' })); // keep the store and category
-    }
-  }
-
-  function chooseStore(name) {
-    setStore(name);
-    if (name !== 'All') setForm((f) => ({ ...f, outlet: name }));
-  }
-
-  return (
-    <main className="page page-wide">
-      <PageHeader title="Food court" subtitle="Each store's pickup queue and menu." />
-      <Notices message={action.message} error={action.error} />
-
-      <div className="tabs" role="group" aria-label="Store">
-        {['All', ...(outlets.data ?? [])].map((name) => {
-          const n = (queue.data ?? []).filter((o) => name === 'All' || storeOf(o) === name).length;
-          return (
-            <button key={name} type="button" className={`tab ${store === name ? 'active' : ''}`} onClick={() => chooseStore(name)}>
-              {name === 'All' ? 'All stores' : name}{n > 0 ? ` (${n})` : ''}
-            </button>
-          );
-        })}
-      </div>
-
-      <h2 className="section-title">Pickup queue</h2>
-      <ListState loading={queue.loading} error={queue.error} empty={openOrders.length === 0} emptyTitle="No open orders" emptyText="New orders show up here, soonest pickup first." />
-      <div className="listing-grid">
-        {openOrders.map((o) => (
-          <article key={o._id} className={`listing pickup ${o.status === 'Ready' ? 'ready' : ''}`}>
-            <div className="item-head"><strong>{storeOf(o)}</strong><StatusBadge status={o.status} /></div>
-            {o.pickupCode && <div className="pickup-code">{o.pickupCode}</div>}
-            <p className="small">{o.customer?.name} · pickup <strong>{o.pickupAt ? clock(o.pickupAt) : 'now'}</strong></p>
-            <ul className="receipt">{o.items.map((i) => <li key={i.menuItem}><span>{i.quantity} × {i.name}</span></li>)}</ul>
-            {o.note && <p className="small">📝 {o.note}</p>}
-            <p className="listing-footer">{money(o.total)} to pay · ordered {when(o.createdAt)}</p>
-            <div className="listing-actions">
-              <button className="btn-primary btn-sm" onClick={() => advance(o, NEXT[o.status])} disabled={action.busy}>Mark {NEXT[o.status]}</button>
-              {o.status === 'Placed' && <button className="btn-danger btn-sm" onClick={() => advance(o, 'Cancelled')} disabled={action.busy}>Cancel</button>}
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <div className="split section-title">
-        <form className="card auth-form" onSubmit={addItem}>
-          <h2 className="card-title">Add a menu item</h2>
-          <Field label="Store">
-            <select name="outlet" value={form.outlet} onChange={change}>{(outlets.data ?? []).map((o) => <option key={o}>{o}</option>)}</select>
-          </Field>
-          <Field label="Name"><input name="name" value={form.name} onChange={change} required maxLength={80} /></Field>
-          <Field label="Description (optional)"><input name="description" value={form.description} onChange={change} maxLength={300} /></Field>
-          <div className="field-row">
-            <Field label="Category"><select name="category" value={form.category} onChange={change}>{CATEGORY_ORDER.map((c) => <option key={c}>{c}</option>)}</select></Field>
-            <Field label="Price (EGP)"><input name="price" type="number" min="0" step="any" value={form.price} onChange={change} required /></Field>
-          </div>
-          <button type="submit" className="btn-primary" disabled={action.busy}>Add item</button>
-        </form>
-        <div>
-          <h2 className="section-title">{store === 'All' ? 'All menus' : `${store} menu`}</h2>
-          <ListState loading={menu.loading} error={menu.error} empty={menuItems.length === 0} emptyTitle="Empty menu" emptyText="Add the first item." />
-          <div className="table-wrap">
-            <table className="grades">
-              <thead><tr><th>Item</th><th>Store</th><th>Price</th><th>On menu</th></tr></thead>
-              <tbody>
-                {menuItems.map((i) => (
-                  <tr key={i._id}>
-                    <td><strong>{i.name}</strong><br /><span className="small muted">{i.category}</span></td>
-                    <td>{i.outlet}</td>
-                    <td className="nowrap">{money(i.price)}</td>
-                    <td><button className="btn-sm" onClick={() => toggle(i)} disabled={action.busy}>{i.isAvailable ? '✅ Shown' : '🚫 Hidden'}</button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </main>
   );
 }

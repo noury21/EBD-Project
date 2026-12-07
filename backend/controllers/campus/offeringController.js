@@ -22,7 +22,7 @@ export const listOfferings = handle(async (req, res) => {
   })));
 });
 
-// POST /api/course-offerings   (admin)
+// POST /api/course-offerings   (lecturers)
 export const createOffering = handle(async (req, res) => {
   const b = req.body ?? {};
   const offering = await CourseOffering.create({
@@ -39,7 +39,7 @@ export const createOffering = handle(async (req, res) => {
   res.status(201).json({ ...offering.toObject(), registered: 0, myStatus: null });
 });
 
-// DELETE /api/course-offerings/:id   (admin) — also removes its registrations
+// DELETE /api/course-offerings/:id   (lecturers) — also removes its registrations
 export const deleteOffering = handle(async (req, res) => {
   const offering = await findOr404(CourseOffering, req.params.id, 'Course');
   await CourseRegistration.deleteMany({ offering: offering._id });
@@ -75,7 +75,7 @@ export const drop = handle(async (req, res) => {
   res.status(200).json({ myStatus: 'Dropped', registered: countFor(registration.offering) });
 });
 
-// GET /api/course-offerings/:id/registrations   (admin)
+// GET /api/course-offerings/:id/registrations   (lecturers)
 export const listRegistrations = handle(async (req, res) => {
   const offering = await findOr404(CourseOffering, req.params.id, 'Course');
   const list = await CourseRegistration.find({ offering: offering._id, status: 'Registered' }).populate('student', 'name email');

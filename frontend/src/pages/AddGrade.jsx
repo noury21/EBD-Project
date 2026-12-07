@@ -95,7 +95,7 @@ export default function AddGrade() {
             ))}
           </select>
           {assignments && myCourses.length === 0 && (
-            <span className="hint">You are not assigned to any course yet, so you cannot add grades. Ask the administration to assign your courses.</span>
+            <span className="hint">You are not assigned to any course yet, so you cannot add grades. Ask your team to assign them with npm run assign-course.</span>
           )}
         </div>
 

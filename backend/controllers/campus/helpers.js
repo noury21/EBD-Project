@@ -94,10 +94,9 @@ export const findOr404 = async (Model, id, label) => {
   return doc;
 };
 
-// Throws 403 unless the document field points to the logged-in user (admins pass too when allowed)
-export const mustOwn = (req, ownerId, message, { adminToo = false } = {}) => {
+// Throws 403 unless the document field points to the logged-in user
+export const mustOwn = (req, ownerId, message) => {
   if (String(ownerId) === String(req.user._id)) return;
-  if (adminToo && req.user.role === 'admin') return;
   throw new HttpError(403, message);
 };
 

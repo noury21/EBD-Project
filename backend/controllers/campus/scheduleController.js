@@ -13,7 +13,7 @@ export const listSchedule = handle(async (req, res) => {
   res.status(200).json(entries);
 });
 
-// POST /api/schedules   (lecturers, TAs, admin)
+// POST /api/schedules   (lecturers, TAs)
 export const addScheduleEntry = handle(async (req, res) => {
   const b = req.body ?? {};
   const start = timeOfDay(b.startTime, 'Start time');
@@ -38,10 +38,10 @@ export const addScheduleEntry = handle(async (req, res) => {
   res.status(201).json(entry);
 });
 
-// DELETE /api/schedules/:id   (whoever added it, or admin)
+// DELETE /api/schedules/:id   (whoever added it)
 export const removeScheduleEntry = handle(async (req, res) => {
   const entry = await findOr404(ScheduleEntry, req.params.id, 'Schedule entry');
-  mustOwn(req, entry.createdBy, 'You can only remove schedule entries you added', { adminToo: true });
+  mustOwn(req, entry.createdBy, 'You can only remove schedule entries you added');
   await entry.deleteOne();
   res.status(204).end();
 });

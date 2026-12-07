@@ -8,12 +8,12 @@ import * as evals from '../../controllers/campus/evaluationController.js';
 import * as offer from '../../controllers/campus/offeringController.js';
 import * as events from '../../controllers/campus/eventController.js';
 import * as carpool from '../../controllers/campus/carpoolController.js';
-import { groupChange, financial, thesisInternship, remark } from '../../controllers/campus/requestsController.js';
+import { groupChange, thesisInternship, remark } from '../../controllers/campus/requestsController.js';
 
 // Campus services from the full product (beyond the five course use cases).
 // Every route needs a logged-in user; allowRoles limits who can do what.
-const STAFF = ['lecturer', 'ta', 'admin'];
-const EVERYONE = ['student', 'ta', 'lecturer', 'admin'];
+const STAFF = ['lecturer', 'ta'];
+const EVERYONE = ['student', 'ta', 'lecturer'];
 
 const router = (build) => {
   const r = express.Router();
@@ -37,19 +37,17 @@ export const campusRoutes = {
     r.post('/', allowRoles(...STAFF), schedule.addScheduleEntry);
     r.delete('/:id', allowRoles(...STAFF), schedule.removeScheduleEntry);
   }),
-  '/api/group-changes': requestRouter(groupChange, ['admin']),
+  '/api/group-changes': requestRouter(groupChange, ['lecturer']),
 
-  // Food court: order ahead from a store and pick up at its counter
+  // Food court: order ahead from a store and pick up at its counter.
+  // Orders move from Placed to Preparing to Ready by the clock, so no one has to run a queue.
   '/api/food': router((r) => {
+    r.use(allowRoles(...EVERYONE));
     r.get('/outlets', food.listOutlets);
     r.get('/menu', food.listMenu);
-    r.post('/menu', allowRoles('admin'), food.addMenuItem);
-    r.patch('/menu/:id', allowRoles('admin'), food.updateMenuItem);
-    r.post('/orders', allowRoles('student', 'ta', 'lecturer'), food.placeOrder);
-    r.get('/orders/mine', allowRoles('student', 'ta', 'lecturer'), food.myOrders);
-    r.patch('/orders/:id/cancel', allowRoles('student', 'ta', 'lecturer'), food.cancelOrder);
-    r.get('/orders', allowRoles('admin'), food.allOrders);
-    r.patch('/orders/:id/status', allowRoles('admin'), food.setOrderStatus);
+    r.post('/orders', food.placeOrder);
+    r.get('/orders/mine', food.myOrders);
+    r.patch('/orders/:id/cancel', food.cancelOrder);
   }),
 
   // Academic services
@@ -74,14 +72,13 @@ export const campusRoutes = {
     r.post('/', allowRoles('student'), evals.submitEvaluation);
     r.get('/summary', allowRoles(...STAFF), evals.evaluationSummary);
   }),
-  '/api/financial-requests': requestRouter(financial, ['admin']),
   '/api/course-offerings': router((r) => {
     r.get('/', offer.listOfferings);
-    r.post('/', allowRoles('admin'), offer.createOffering);
-    r.delete('/:id', allowRoles('admin'), offer.deleteOffering);
+    r.post('/', allowRoles('lecturer'), offer.createOffering);
+    r.delete('/:id', allowRoles('lecturer'), offer.deleteOffering);
     r.post('/:id/register', allowRoles('student'), offer.register);
     r.patch('/:id/drop', allowRoles('student'), offer.drop);
-    r.get('/:id/registrations', allowRoles('admin'), offer.listRegistrations);
+    r.get('/:id/registrations', allowRoles('lecturer'), offer.listRegistrations);
   }),
   '/api/thesis-internship': requestRouter(thesisInternship, ['lecturer']),
 

@@ -34,7 +34,7 @@ app.use('/api/academic-requests', academicRequestRoutes);
 app.use('/api/attendance', attendanceRoutes);
 
 // Full-product campus services: schedules, food court, exam seats, assessments,
-// remarking, evaluations, finance, summer/language courses, thesis and
+// remarking, evaluations, summer/language courses, thesis and
 // internships, events, carpooling
 for (const [path, routes] of Object.entries(campusRoutes)) {
   app.use(path, routes);

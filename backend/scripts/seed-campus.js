@@ -11,7 +11,7 @@ import { Event } from '../models/campus/Event.js';
 
 // Sample data for the campus services, so every page has something to show.
 // Each collection is only filled when it is empty, so running it again changes nothing.
-// Run npm run seed-users first: some samples belong to the test lecturer and admin.
+// Run npm run seed-users first: some samples belong to the test lecturer.
 
 if (!process.env.MONGODB_URI) {
   console.error('MONGODB_URI is missing from backend/.env');
@@ -76,7 +76,6 @@ try {
   await mongoose.connect(process.env.MONGODB_URI);
 
   const lecturer = await User.findOne({ role: 'lecturer' }).sort({ createdAt: 1 });
-  const admin = (await User.findOne({ role: 'admin' })) ?? lecturer;
   if (!lecturer) throw new Error('No lecturer account found. Run npm run seed-users first.');
 
   // Sample data that used the portal's long course names gets the short names
@@ -132,7 +131,7 @@ try {
   const oldItems = await MenuItem.deleteMany({ outlet: { $nin: OUTLETS } });
   if (oldItems.deletedCount > 0) console.log(`Removed ${oldItems.deletedCount} menu items of stores that are not on campus`);
 
-  // Sample items to start with: each store's staff (admin) can add their real menu
+  // The menus: there is no admin, so the food court menus are set here
   await seed(MenuItem, 'menu items', () => [
     ['Schnitzel Sandwich', 'Breaded chicken, lettuce and mustard mayo', 'Sandwiches', 'Essen', 120],
     ['Currywurst & Fries', 'German sausage in curry ketchup', 'Meals', 'Essen', 140],
@@ -171,6 +170,10 @@ try {
     if (removed > 0) console.log(`Removed ${removed} old course-work ${name}`);
   }
 
+  // Financial requests were removed with the admin role
+  const oldFinance = (await mongoose.connection.db.collection('financialrequests').deleteMany({})).deletedCount;
+  if (oldFinance > 0) console.log(`Removed ${oldFinance} old financial requests`);
+
   // One final per course, every other day starting in two weeks
   await seedEach(ExamSitting, 'exams', COURSES.map((courseName, i) => ({
     courseName,
@@ -200,7 +203,7 @@ try {
     { kind: 'Summer', code: 'MATH 203', title: 'Mathematics III (summer)', term: 'Summer 2027', schedule: 'Sat, Mon, Wed 09:00-12:00', startDate: dayString(60), fee: 9500, capacity: 60 },
     { kind: 'Language', code: 'GER A1', title: 'German A1', term: 'Spring 2027', schedule: 'Mon & Wed 15:30-17:00', startDate: dayString(21), fee: 3200, capacity: 25 },
     { kind: 'Language', code: 'GER B1', title: 'German B1', term: 'Spring 2027', schedule: 'Sun & Tue 15:30-17:00', startDate: dayString(21), fee: 3600, capacity: 20 },
-  ].map((o) => ({ ...o, createdBy: admin._id })));
+  ].map((o) => ({ ...o, createdBy: lecturer._id })));
 
   // Random grades in the 5-BI courses for every student: full results (with the final) for the
   // two previous semesters, and this semester's course work so far (no final yet), so Grades
@@ -271,7 +274,7 @@ try {
     { title: 'German Culture Day', description: 'Food, music and talks about studying in Germany.', location: 'Main Plaza', startsAt: daysFromNow(6, 12, 0), capacity: 300 },
     { title: 'Career Fair 2027', description: 'Meet companies hiring interns and graduates.', location: 'Sports Hall', startsAt: daysFromNow(12, 10, 0), capacity: 800 },
     { title: 'Hackathon kick-off', description: '24-hour team coding challenge. Teams of up to 4.', location: 'Building C, Lab B2', startsAt: daysFromNow(20, 9, 0), capacity: 60 },
-  ].map((e) => ({ ...e, createdBy: admin._id })));
+  ].map((e) => ({ ...e, createdBy: lecturer._id })));
 } catch (err) {
   console.error(err.message);
   process.exitCode = 1;

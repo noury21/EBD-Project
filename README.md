@@ -35,7 +35,7 @@ GIU App is a university services web application for students and staff (TAs and
 - Students can view their course schedules and the timetable of their tutorial group (T1 to T10; lectures are for all groups), and submit group-change requests.
 - Students and staff can order ahead from the campus food court stores (Essen, Bimbo, Demsh2, Loaded, Puro, Seven Two, Gad, Muliri), for example during a tutorial, choose a pickup time, and collect the order at the counter with a pickup code instead of queueing.
 - Students and staff can reserve food court tables and manage or cancel their reservations.
-- Additional university services: exam-seat assignment, online assessments, remarking requests, course evaluations, financial requests, course-work grades, summer and language course registration, thesis and internship services, and event registration. Food court ordering and carpooling are open to everyone and are linked from the top menu.
+- Additional university services: exam-seat assignment, online assessments, remarking requests, course evaluations, course-work grades, summer and language course registration, thesis and internship services, and event registration. Food court ordering and carpooling are open to everyone and are linked from the top menu.
 
 The schedules, food court ordering and the additional services above are built as extra campus services, beyond the five course use cases (see 3.4). Food court table reservations, bus and trip reservations, staff review of exam requests, marketplace purchase requests, transcripts and course assignment are not built.
 
@@ -66,23 +66,22 @@ The back end checks the role on every request, so hiding a link is not the only 
 
 ### 3.4 Extra campus services (full product, beyond the use cases)
 
-These are not part of the five graded use cases. They open from **Services** in the header. They use a fourth role, **admin** (university administration: student affairs, finance, food court), which only these services use.
+These are not part of the five graded use cases. They open from **Services** in the header. There is no admin role: lecturers review group changes and run the summer and language courses, and food court orders move along by the clock.
 
-| Service | Students | Teaching assistants | Lecturers | Admin |
-|---|---|---|---|---|
-| Schedules | View the timetable by course and tutorial group (T1–T10) | View, add and remove slots | View, add and remove slots | View, add and remove any slot |
-| Group changes | Request a group change, cancel while pending | | | Approve or reject |
-| Exam seats | See their assigned seat on the hall map | | Create exams (seats are assigned automatically), see the seat plan | |
-| Online assessments | Take an open multiple-choice assessment once; marked by the server | | Create, open, close, delete, see results | |
-| Course work | Their quiz, assignment, project, lab test and midterm grades by course, for this or a previous semester | | The course-work grades they gave (edit, delete) | |
-| Remarking | Ask for one of their grades to be remarked | | Approve or reject requests on grades they gave | |
-| Course evaluations | Rate a course once per semester | See anonymous averages and comments | See anonymous averages and comments | See anonymous averages and comments |
-| Summer & language courses | Register or drop (limited places) | | | Add or delete courses, see who registered |
-| Thesis & internships | Propose a thesis or register an internship | | Approve or reject | |
-| Financial requests | Ask for an installment plan, refund, scholarship or fee waiver | | | Approve or reject |
-| Food court | Order ahead from one store, choose a pickup time, get a pickup code, follow and cancel orders | Same as students | Same as students | Run each store's pickup queue, add items, hide items |
-| Events | Register or cancel | Register; organise events and see the guest list | Same as TAs | Same as TAs, for any event |
-| Carpooling | Offer a ride, join or leave one, cancel own ride | Same as students | Same as students | Same as students |
+| Service | Students | Teaching assistants | Lecturers |
+|---|---|---|---|
+| Schedules | View the timetable by course and tutorial group (T1–T10) | View, add and remove their own slots | View, add and remove their own slots |
+| Group changes | Request a group change, cancel while pending | | Approve or reject |
+| Exam seats | See their assigned seat on the hall map | | Create exams (seats are assigned automatically), see the seat plan |
+| Online assessments | Take an open multiple-choice assessment once; marked by the server | | Create, open, close, delete, see results |
+| Course work | Their quiz, assignment, project, lab test and midterm grades by course, for this or a previous semester | | The course-work grades they gave (edit, delete) |
+| Remarking | Ask for one of their grades to be remarked | | Approve or reject requests on grades they gave |
+| Course evaluations | Rate a course once per semester | See anonymous averages and comments | See anonymous averages and comments |
+| Summer & language courses | Register or drop (limited places) | | Add or delete courses, see who registered |
+| Thesis & internships | Propose a thesis or register an internship | | Approve or reject |
+| Food court | Order ahead from one store, choose a pickup time, get a pickup code, follow and cancel orders (until 10 minutes before pickup). The order turns Preparing 10 minutes before pickup and Ready at the pickup time; the menus come from `npm run seed-campus` | Same as students | Same as students |
+| Events | Register or cancel | Register; organise events and see the guest list | Same as TAs |
+| Carpooling | Offer a ride, join or leave one, cancel own ride | Same as students | Same as students |
 
 ## 4. Who owns what
 
@@ -103,13 +102,11 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   password: { type: String, required: true }, // stored hashed with bcrypt, never as plain text
-  role: { type: String, enum: ['student', 'ta', 'lecturer', 'admin'], default: 'student' },
+  role: { type: String, enum: ['student', 'ta', 'lecturer'], default: 'student' },
   // The courses (and groups) a lecturer teaches: a lecturer can only grade these courses
   assignments: [{ courseName: { type: String, required: true }, group: { type: String, required: true } }],
 }, { timestamps: true });
 ```
-
-`admin` is only used by the extra campus services (3.4).
 
 ### Grade
 
@@ -220,10 +217,9 @@ All need a login; the role rules are in 3.4 and are enforced in `backend/routes/
 |---|---|
 | `/api/schedules` | `GET /` (filter `?course=&group=`), `POST /`, `DELETE /:id` |
 | `/api/group-changes` | `GET /`, `POST /`, `PATCH /:id/cancel`, `PATCH /:id/review` |
-| `/api/financial-requests` | same four routes as group changes |
 | `/api/thesis-internship` | same four routes as group changes |
 | `/api/remark-requests` | same four routes as group changes |
-| `/api/food` | `GET /outlets`, `GET /menu`, `POST /menu`, `PATCH /menu/:id`, `POST /orders`, `GET /orders/mine`, `PATCH /orders/:id/cancel`, `GET /orders`, `PATCH /orders/:id/status` |
+| `/api/food` | `GET /outlets`, `GET /menu`, `POST /orders`, `GET /orders/mine`, `PATCH /orders/:id/cancel` |
 | `/api/exam-seats` | `GET /`, `POST /`, `DELETE /:id`, `GET /:id/seats` |
 | `/api/assessments` | `GET /`, `POST /`, `GET /:id`, `PATCH /:id`, `DELETE /:id`, `POST /:id/attempts`, `GET /:id/attempts` |
 | `/api/evaluations` | `GET /mine`, `POST /`, `GET /summary` |
@@ -256,15 +252,15 @@ npm start
 The API runs on http://localhost:3000.
 
 There is no registration page, so `npm run seed-users` creates the test accounts you log in with:
-2 lecturers, 2 teaching assistants, 6 students and 1 admin (`admin1@test.giu.edu`). It prints each email and password and saves them
-to `backend/test-users.credentials.txt`. Running it again skips accounts that already exist, so on an existing database it only adds the admin. It also assigns courses to the two test lecturers if they have none: `lecturer1` teaches all 7 5-BI courses, `lecturer2` teaches FinTech, Operation Management and AI in Business.
+2 lecturers, 2 teaching assistants, and 6 students. It prints each email and password and saves them
+to `backend/test-users.credentials.txt`. Running it again skips accounts that already exist, and it deletes any old admin account (what it created moves to `lecturer1`). It also assigns courses to the two test lecturers if they have none: `lecturer1` teaches all 7 5-BI courses, `lecturer2` teaches FinTech, Operation Management and AI in Business.
 
-`npm run seed-campus` adds the 5-BI timetable (by GIU period), a final exam for each 5-BI course, a sample menu for each food court store (and removes menu items of stores that are not on campus), an assessment, random grades for every student in the 5-BI courses (full results with the final for the two previous semesters, and this semester's course work so far), summer and language courses, and events. It only fills collections that are empty. It also deletes the assignments and uploaded files left from the old course-work upload feature.
+`npm run seed-campus` adds the 5-BI timetable (by GIU period), a final exam for each 5-BI course, a sample menu for each food court store (and removes menu items of stores that are not on campus), an assessment, random grades for every student in the 5-BI courses (full results with the final for the two previous semesters, and this semester's course work so far), summer and language courses, and events. It only fills collections that are empty. It also deletes the assignments and uploaded files left from the old course-work upload feature, and old financial requests.
 
-To create one more account: `npm run create-user -- <email> <student|ta|lecturer|admin> "<Full Name>"`.
+To create one more account: `npm run create-user -- <email> <student|ta|lecturer> "<Full Name>"`.
 It prints the new account's password.
 
-To change the role of an existing account: `npm run set-role -- <email> <student|ta|lecturer|admin>`.
+To change the role of an existing account: `npm run set-role -- <email> <student|ta|lecturer>`.
 
 To let a lecturer grade a course: `npm run assign-course -- <email> "<course>" [group]` (the group is `All` unless given, for example `T3`). Add `--remove` to take it away.
 

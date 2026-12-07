@@ -87,7 +87,7 @@ export default function Schedules() {
                               <span className="small">{s.room} · {s.group === 'All' ? 'all groups' : `group ${s.group}`}</span>
                               <span className="small">{s.kind}{s.startTime !== p.start ? ` · ${s.startTime}–${s.endTime}` : ''}</span>
                               {s.instructor && <span className="small muted">{s.instructor}</span>}
-                              {isStaff && (String(s.createdBy) === String(user.id) || user.role === 'admin') && (
+                              {isStaff && String(s.createdBy) === String(user.id) && (
                                 <button className="btn-danger btn-sm" onClick={() => remove(s._id)} disabled={action.busy}>Remove</button>
                               )}
                             </article>

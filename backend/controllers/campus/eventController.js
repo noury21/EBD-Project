@@ -15,11 +15,11 @@ export const listEvents = handle(async (req, res) => {
     ...e,
     registered: countFor(e._id),
     isRegistered: mine.some((r) => String(r.event) === String(e._id)),
-    isOrganiser: String(e.createdBy?._id) === String(req.user._id) || req.user.role === 'admin',
+    isOrganiser: String(e.createdBy?._id) === String(req.user._id),
   })));
 });
 
-// POST /api/events   (lecturers, TAs, admin)
+// POST /api/events   (lecturers, TAs)
 export const createEvent = handle(async (req, res) => {
   const b = req.body ?? {};
   const event = await Event.create({
@@ -34,10 +34,10 @@ export const createEvent = handle(async (req, res) => {
   res.status(201).json({ ...event.toObject(), registered: 0, isRegistered: false, isOrganiser: true });
 });
 
-// DELETE /api/events/:id   (organiser or admin) — also removes registrations
+// DELETE /api/events/:id   (organiser) — also removes registrations
 export const deleteEvent = handle(async (req, res) => {
   const event = await findOr404(Event, req.params.id, 'Event');
-  mustOwn(req, event.createdBy, 'Only the organiser can cancel this event', { adminToo: true });
+  mustOwn(req, event.createdBy, 'Only the organiser can cancel this event');
   await EventRegistration.deleteMany({ event: event._id });
   await event.deleteOne();
   res.status(204).end();
@@ -67,10 +67,10 @@ export const unregisterFromEvent = handle(async (req, res) => {
   res.status(200).json({ isRegistered: false, registered: countFor(event._id) });
 });
 
-// GET /api/events/:id/registrations   (organiser or admin)
+// GET /api/events/:id/registrations   (organiser)
 export const listEventRegistrations = handle(async (req, res) => {
   const event = await findOr404(Event, req.params.id, 'Event');
-  mustOwn(req, event.createdBy, 'Only the organiser can see who registered', { adminToo: true });
+  mustOwn(req, event.createdBy, 'Only the organiser can see who registered');
   const list = await EventRegistration.find({ event: event._id }).sort({ createdAt: 1 }).populate('user', 'name email role');
   res.status(200).json(list);
 });

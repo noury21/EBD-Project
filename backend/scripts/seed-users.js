@@ -3,6 +3,9 @@ import fs from 'node:fs';
 import mongoose from 'mongoose';
 import User from '../models/User.js';
 import { createAccount } from './userAccounts.js';
+import ScheduleEntry from '../models/campus/Schedule.js';
+import { CourseOffering } from '../models/campus/CourseOffering.js';
+import { Event } from '../models/campus/Event.js';
 
 // The courses each test lecturer teaches (to all groups). A lecturer can only grade these.
 const ALL = 'All';
@@ -22,7 +25,6 @@ const TEST_USERS = [
   { name: 'Student Four', email: 'student4@test.giu.edu', role: 'student' },
   { name: 'Student Five', email: 'student5@test.giu.edu', role: 'student' },
   { name: 'Student Six', email: 'student6@test.giu.edu', role: 'student' },
-  { name: 'Test Admin', email: 'admin1@test.giu.edu', role: 'admin' },
 ];
 
 // Where the new passwords are saved (ignored by git, see .gitignore)
@@ -52,6 +54,21 @@ try {
         if (given.modifiedCount > 0) console.log(`  Assigned ${user.assignments.length} courses to ${user.email}`);
       }
     }
+  }
+
+  // There is no admin role any more: remove old admin accounts. What they made
+  // (courses, events, schedule entries) moves to the first test lecturer.
+  const admins = await User.collection.find({ role: 'admin' }).toArray();
+  if (admins.length > 0) {
+    const ids = admins.map((a) => a._id);
+    const lecturer = await User.findOne({ email: 'lecturer1@test.giu.edu' });
+    if (lecturer) {
+      for (const Model of [CourseOffering, Event, ScheduleEntry]) {
+        await Model.updateMany({ createdBy: { $in: ids } }, { $set: { createdBy: lecturer._id } });
+      }
+    }
+    await User.collection.deleteMany({ _id: { $in: ids } });
+    console.log(`Removed ${admins.length} admin account(s): ${admins.map((a) => a.email).join(', ')}`);
   }
 
   if (created.length > 0) {

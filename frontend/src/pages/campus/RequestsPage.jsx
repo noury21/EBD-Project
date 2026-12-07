@@ -5,12 +5,12 @@ import { PageHeader, Notices, ListState, Field, StatusBadge } from '../../compon
 import { when } from '../../format';
 
 // One page for every "student asks, staff decides" request.
-//   endpoint      e.g. '/financial-requests'
+//   endpoint      e.g. '/group-changes'
 //   fields        the form inputs: { name, label, type, options, placeholder, hint, required, showIf(form) }
 //   initial       the empty form
 //   toBody(form)  turns the form into the request body (default: the form as it is)
 //   describe(r)   { heading, details: [[label, value]], text } for one request card
-//   reviewerName  who decides, e.g. 'the finance office'
+//   reviewerName  who decides, e.g. 'a lecturer'
 export default function RequestsPage({ title, subtitle, endpoint, fields, initial, toBody = (f) => f, describe, reviewerName, formTitle }) {
   const user = currentUser();
   const isStudent = user.role === 'student';

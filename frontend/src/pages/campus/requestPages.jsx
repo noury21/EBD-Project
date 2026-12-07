@@ -1,10 +1,10 @@
 import RequestsPage from './RequestsPage';
 import { useApi } from '../../hooks';
-import { money, onDay } from '../../format';
+import { onDay } from '../../format';
 import { currentUser } from '../../campusApi';
 import { TUTORIAL_GROUPS } from './courses';
 
-// Group-change requests: students ask, administration decides
+// Group-change requests: students ask, a lecturer decides
 export function GroupChanges() {
   return (
     <RequestsPage
@@ -12,7 +12,7 @@ export function GroupChanges() {
       subtitle="Ask to move to another tutorial group (T1 to T10) in one of your courses."
       formTitle="Request a group change"
       endpoint="/group-changes"
-      reviewerName="student affairs (administration)"
+      reviewerName="a lecturer"
       initial={{ courseName: '', currentGroup: 'T1', requestedGroup: 'T2', reason: '' }}
       fields={[
         { name: 'courseName', label: 'Course', placeholder: 'Database', max: 100 },
@@ -24,27 +24,6 @@ export function GroupChanges() {
         heading: `${r.courseName}: ${r.currentGroup} → ${r.requestedGroup}`,
         text: r.reason,
       })}
-    />
-  );
-}
-
-// Financial requests: students ask, administration (finance) decides
-export function FinancialRequests() {
-  return (
-    <RequestsPage
-      title="Financial requests"
-      subtitle="Installment plans, refunds, scholarships and fee waivers."
-      formTitle="New financial request"
-      endpoint="/financial-requests"
-      reviewerName="the finance office (administration)"
-      initial={{ kind: 'Installment plan', amount: '', reason: '' }}
-      toBody={(f) => ({ ...f, amount: Number(f.amount) })}
-      fields={[
-        { name: 'kind', label: 'Type', type: 'select', options: ['Installment plan', 'Refund', 'Scholarship', 'Fee waiver', 'Other'] },
-        { name: 'amount', label: 'Amount (EGP)', type: 'number', min: 0, step: 'any' },
-        { name: 'reason', label: 'Reason', type: 'textarea', max: 1500 },
-      ]}
-      describe={(r) => ({ heading: `${r.kind} · ${money(r.amount)}`, text: r.reason })}
     />
   );
 }

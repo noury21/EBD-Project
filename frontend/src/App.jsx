@@ -20,7 +20,7 @@ import Coursework from './pages/campus/Coursework';
 import CourseOfferings from './pages/campus/CourseOfferings';
 import Events from './pages/campus/Events';
 import Carpool from './pages/campus/Carpool';
-import { GroupChanges, FinancialRequests, ThesisInternship, RemarkRequests } from './pages/campus/requestPages';
+import { GroupChanges, ThesisInternship, RemarkRequests } from './pages/campus/requestPages';
 
 // The page for each campus service in pages/campus/catalog.js
 const CAMPUS_PAGES = {
@@ -33,7 +33,6 @@ const CAMPUS_PAGES = {
   '/evaluations': Evaluations,
   '/course-registration': CourseOfferings,
   '/thesis-internship': ThesisInternship,
-  '/financial': FinancialRequests,
   '/food': FoodCourt,
   '/events': Events,
   '/carpool': Carpool,

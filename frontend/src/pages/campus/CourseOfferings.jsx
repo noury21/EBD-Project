@@ -4,9 +4,9 @@ import { useApi, useAction, useForm } from '../../hooks';
 import { PageHeader, Notices, ListState, Field, StatusBadge } from '../../components/ui';
 import { money, onDay, isoDay } from '../../format';
 
-// Summer courses and language courses: students register or drop; administration manages the list
+// Summer courses and language courses: students register or drop; lecturers manage the list
 export default function CourseOfferings() {
-  const isAdmin = currentUser().role === 'admin';
+  const isLecturer = currentUser().role === 'lecturer';
   const list = useApi('/course-offerings');
   const action = useAction();
   const [kind, setKind] = useState('All');
@@ -49,7 +49,7 @@ export default function CourseOfferings() {
 
   return (
     <main className="page page-wide">
-      <PageHeader title="Summer & language courses" subtitle={isAdmin ? 'Offer courses and see who registered.' : 'Register for a summer course or a German language course.'} />
+      <PageHeader title="Summer & language courses" subtitle={isLecturer ? 'Offer courses and see who registered.' : 'Register for a summer course or a German language course.'} />
       <Notices message={action.message} error={action.error} />
 
       <div className="tabs" role="group" aria-label="Course type">
@@ -77,10 +77,10 @@ export default function CourseOfferings() {
                 <strong className="small">{o.registered}/{o.capacity}</strong>
               </div>
               <div className="listing-actions">
-                {!isAdmin && (o.myStatus === 'Registered'
+                {!isLecturer && (o.myStatus === 'Registered'
                   ? <button className="btn-danger btn-sm" onClick={() => drop(o)} disabled={action.busy}>Drop</button>
                   : <button className="btn-primary btn-sm" onClick={() => register(o)} disabled={action.busy || full}>Register</button>)}
-                {isAdmin && <>
+                {isLecturer && <>
                   <button className="btn-sm" onClick={() => showPeople(o)} disabled={action.busy}>Students</button>
                   <button className="btn-danger btn-sm" onClick={() => remove(o)} disabled={action.busy}>Delete</button>
                 </>}
@@ -102,7 +102,7 @@ export default function CourseOfferings() {
         </section>
       )}
 
-      {isAdmin && (
+      {isLecturer && (
         <form className="card auth-form section-title" onSubmit={create}>
           <h2 className="card-title">Offer a course</h2>
           <div className="field-row">

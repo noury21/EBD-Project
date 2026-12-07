@@ -4,7 +4,7 @@ import { useApi, useAction, useForm } from '../../hooks';
 import { PageHeader, Notices, ListState, Field } from '../../components/ui';
 import { when, toIso } from '../../format';
 
-// University events: everyone registers; lecturers, TAs and administration organise
+// University events: everyone registers; lecturers and TAs organise
 export default function Events() {
   const canOrganise = currentUser().role !== 'student';
   const list = useApi('/events');

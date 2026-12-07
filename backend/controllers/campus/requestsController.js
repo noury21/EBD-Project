@@ -1,13 +1,12 @@
 import { makeRequestHandlers } from './requestWorkflow.js';
-import { text, optionalText, amount, oneOf, day, HttpError, findOr404 } from './helpers.js';
+import { text, optionalText, oneOf, day, HttpError, findOr404 } from './helpers.js';
 import GroupChangeRequest from '../../models/campus/GroupChangeRequest.js';
 import { TUTORIAL_GROUPS } from '../../models/campus/Schedule.js';
-import FinancialRequest, { FINANCIAL_KINDS } from '../../models/campus/FinancialRequest.js';
 import ThesisInternshipRequest from '../../models/campus/ThesisInternshipRequest.js';
 import RemarkRequest from '../../models/campus/RemarkRequest.js';
 import Grade from '../../models/Grade.js';
 
-// Group change: a student asks; administration decides
+// Group change: a student asks; a lecturer decides
 export const groupChange = makeRequestHandlers({
   Model: GroupChangeRequest,
   label: 'Group change request',
@@ -25,20 +24,6 @@ export const groupChange = makeRequestHandlers({
     const open = await GroupChangeRequest.exists({ student: req.user._id, courseName: fields.courseName, status: 'Pending' });
     if (open) throw new HttpError(409, 'You already have a pending group change for this course');
     return fields;
-  },
-});
-
-// Financial request: a student asks; administration (finance) decides
-export const financial = makeRequestHandlers({
-  Model: FinancialRequest,
-  label: 'Financial request',
-  buildFields: async (req) => {
-    const b = req.body ?? {};
-    return {
-      kind: oneOf(b.kind, 'Type', FINANCIAL_KINDS),
-      amount: amount(b.amount, 'Amount (EGP)', 1_000_000),
-      reason: text(b.reason, 'Reason', 1500),
-    };
   },
 });
 

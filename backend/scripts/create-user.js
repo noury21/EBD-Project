@@ -2,18 +2,18 @@ import 'dotenv/config';
 import mongoose from 'mongoose';
 import { ROLES, createAccount } from './userAccounts.js';
 
-// Usage: npm run create-user -- <email> <student|ta|lecturer|admin> "<full name>"
+// Usage: npm run create-user -- <email> <student|ta|lecturer> "<full name>"
 const [emailArg, roleArg, ...nameParts] = process.argv.slice(2);
 const email = emailArg?.trim().toLowerCase();
 const role = roleArg?.trim().toLowerCase();
 const name = nameParts.join(' ').trim();
 
 if (!email || !role || !name) {
-  console.error('Usage: npm run create-user -- <email> <student|ta|lecturer|admin> "<full name>"');
+  console.error('Usage: npm run create-user -- <email> <student|ta|lecturer> "<full name>"');
   process.exit(1);
 }
 if (!ROLES.includes(role)) {
-  console.error('Role must be student, ta, lecturer, or admin');
+  console.error('Role must be student, ta or lecturer');
   process.exit(1);
 }
 if (!process.env.MONGODB_URI) {
