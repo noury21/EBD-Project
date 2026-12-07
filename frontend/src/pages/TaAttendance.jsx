@@ -65,89 +65,123 @@ export default function TaAttendance() {
     }
   }
 
-  if (loading) return <main className="page"><p>Loading...</p></main>;
+  if (loading) return <main className="page page-wide"><p className="loading">Loading sessions…</p></main>;
 
   // One row per session
   const sessionRows = sessions.map((s) => (
     <tr key={s._id}>
-      <td>{s.courseName}</td>
+      <td><strong>{s.courseName}</strong></td>
       <td>{s.group}</td>
-      <td>{s.sessionCode}</td>
-      <td>{s.isActive ? 'Open' : 'Closed'}</td>
+      <td><span className="code">{s.sessionCode}</span></td>
       <td>
-        <button onClick={() => handleShow(s._id)}>Records</button>
-        {s.isActive && <button onClick={() => handleClose(s._id)}>Close</button>}
+        <span className={`badge ${s.isActive ? 'badge-success' : ''}`}>{s.isActive ? 'Open' : 'Closed'}</span>
+      </td>
+      <td>
+        <div className="row-actions">
+          <button className="btn-sm" onClick={() => handleShow(s._id)}>Records</button>
+          {s.isActive && <button className="btn-danger btn-sm" onClick={() => handleClose(s._id)}>Close</button>}
+        </div>
       </td>
     </tr>
   ));
 
   return (
     <main className="page page-wide">
-      <form className="auth-form" onSubmit={handleOpen}>
-        <h2>Open an attendance session</h2>
+      <div className="page-header">
+        <div>
+          <h1>Attendance</h1>
+          <p className="subtitle">Open a session, share its code with your group, and see who attended.</p>
+        </div>
+      </div>
 
-        <label>Course</label>
-        <input value={courseName} onChange={(e) => setCourseName(e.target.value)} required />
+      {error && <p className="error" role="alert">{error}</p>}
 
-        <label>Group</label>
-        <input value={group} onChange={(e) => setGroup(e.target.value)} placeholder="T3" required />
+      <div className="split">
+        <form className="card auth-form" onSubmit={handleOpen}>
+          <h2 className="card-title">Open a session</h2>
 
-        <button type="submit">Open session</button>
-      </form>
+          <div className="field">
+            <label htmlFor="session-course">Course</label>
+            <input id="session-course" value={courseName} onChange={(e) => setCourseName(e.target.value)} required />
+          </div>
 
-      {error && <p className="error">{error}</p>}
+          <div className="field">
+            <label htmlFor="session-group">Group</label>
+            <input id="session-group" value={group} onChange={(e) => setGroup(e.target.value)} placeholder="T3" required />
+          </div>
 
-      <h2>My sessions</h2>
-      {sessions.length === 0 ? (
-        <p>No sessions yet.</p>
-      ) : (
-        <table className="grades">
-          <thead>
-            <tr>
-              <th>Course</th>
-              <th>Group</th>
-              <th>Code</th>
-              <th>Status</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>{sessionRows}</tbody>
-        </table>
-      )}
+          <button type="submit" className="btn-primary">Open session</button>
+        </form>
+
+        <div>
+          <h2 className="section-title">My sessions</h2>
+          {sessions.length === 0 ? (
+            <div className="empty">No sessions yet. Open one to get a code.</div>
+          ) : (
+            <div className="table-wrap">
+              <table className="grades">
+                <thead>
+                  <tr>
+                    <th>Course</th>
+                    <th>Group</th>
+                    <th>Code</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>{sessionRows}</tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
 
       {details && (
         <>
-          <h2>
-            {details.session.courseName} (group {details.session.group}), code{' '}
-            {details.session.sessionCode}
-          </h2>
-          <p>
-            {details.session.isActive ? 'Open' : 'Closed'} · {details.records.length} present
-          </p>
+          <div className="page-header section-title">
+            <div>
+              <h2>
+                {details.session.courseName} · group {details.session.group}
+              </h2>
+              <p className="subtitle">
+                Code <span className="code">{details.session.sessionCode}</span>{' '}
+                <span className={`badge ${details.session.isActive ? 'badge-success' : ''}`}>
+                  {details.session.isActive ? 'Open' : 'Closed'}
+                </span>{' '}
+                · {details.records.length} present
+              </p>
+            </div>
+          </div>
 
           {details.records.length === 0 ? (
-            <p>No student has marked themselves present yet.</p>
+            <div className="empty">No student has marked themselves present yet.</div>
           ) : (
-            <table className="grades">
-              <thead>
-                <tr>
-                  <th>Student</th>
-                  <th>Email</th>
-                  <th>Status</th>
-                  <th>Time</th>
-                </tr>
-              </thead>
-              <tbody>
-                {details.records.map((r) => (
-                  <tr key={r._id}>
-                    <td>{r.student.name}</td>
-                    <td>{r.student.email}</td>
-                    <td>{r.status}</td>
-                    <td>{new Date(r.createdAt).toLocaleString()}</td>
+            <div className="table-wrap">
+              <table className="grades">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Time</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {details.records.map((r) => (
+                    <tr key={r._id}>
+                      <td><strong>{r.student.name}</strong></td>
+                      <td className="muted">{r.student.email}</td>
+                      <td>
+                        <span className={`badge ${r.status === 'Present' ? 'badge-success' : 'badge-danger'}`}>
+                          {r.status}
+                        </span>
+                      </td>
+                      <td>{new Date(r.createdAt).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </>
       )}

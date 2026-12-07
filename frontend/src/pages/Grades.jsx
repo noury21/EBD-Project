@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import GradeRow from '../components/GradeRow';
 import { getGrades, updateGrade, removeGrade } from '../gradesApi';
 
@@ -31,9 +32,32 @@ export default function Grades() {
     setGrades(grades.filter((g) => g._id !== id));
   }
 
-  if (loading) return <main className="page"><p>Loading...</p></main>;
-  if (error) return <main className="page"><p className="error">{error}</p></main>;
-  if (grades.length === 0) return <main className="page"><p>No grades yet.</p></main>;
+  // The title, and the "Add a grade" button for lecturers
+  const header = (
+    <div className="page-header">
+      <div>
+        <h1>{isLecturer ? 'Students grades' : 'My grades'}</h1>
+        <p className="subtitle">
+          {isLecturer ? 'Grades you have given to your students.' : 'Your grades in every course.'}
+        </p>
+      </div>
+      {isLecturer && <Link to="/grades/add" className="btn btn-primary">+ Add a grade</Link>}
+    </div>
+  );
+
+  if (loading) return <main className="page page-wide">{header}<p className="loading">Loading grades…</p></main>;
+  if (error) return <main className="page page-wide">{header}<p className="error">{error}</p></main>;
+  if (grades.length === 0) {
+    return (
+      <main className="page page-wide">
+        {header}
+        <div className="empty">
+          <strong>No grades yet</strong>
+          {isLecturer ? 'Grades you add will show up here.' : 'Your grades will show up here once they are published.'}
+        </div>
+      </main>
+    );
+  }
 
   // The options for the two filters: each semester / course once
   const semesters = [...new Set(grades.map((g) => g.semester))];
@@ -59,16 +83,16 @@ export default function Grades() {
 
   return (
     <main className="page page-wide">
-      <h2>{isLecturer ? 'Students grades' : 'My grades'}</h2>
+      {header}
 
       <div className="filters">
-        <select value={semester} onChange={(e) => setSemester(e.target.value)}>
+        <select value={semester} onChange={(e) => setSemester(e.target.value)} aria-label="Semester">
           <option value="all">All semesters</option>
           {semesters.map((s) => (
             <option key={s} value={s}>{s}</option>
           ))}
         </select>
-        <select value={course} onChange={(e) => setCourse(e.target.value)}>
+        <select value={course} onChange={(e) => setCourse(e.target.value)} aria-label="Course">
           <option value="all">All courses</option>
           {courses.map((c) => (
             <option key={c} value={c}>{c}</option>
@@ -76,18 +100,24 @@ export default function Grades() {
         </select>
       </div>
 
-      <table className="grades">
-        <thead>
-          <tr>
-            <th>Course</th>
-            <th>Semester</th>
-            <th>{isLecturer ? 'Student' : 'Lecturer'}</th>
-            <th>Grade</th>
-            {isLecturer && <th></th>}
-          </tr>
-        </thead>
-        <tbody>{rows}</tbody>
-      </table>
+      {shown.length === 0 ? (
+        <div className="empty">No grades match these filters.</div>
+      ) : (
+        <div className="table-wrap">
+          <table className="grades">
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Semester</th>
+                <th>{isLecturer ? 'Student' : 'Lecturer'}</th>
+                <th>Grade</th>
+                {isLecturer && <th></th>}
+              </tr>
+            </thead>
+            <tbody>{rows}</tbody>
+          </table>
+        </div>
+      )}
     </main>
   );
 }

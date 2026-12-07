@@ -28,26 +28,50 @@ export default function Login() {
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
       navigate('/');
-    } catch (err) {
+    } catch {
       setError('Could not reach the server');
     }
   }
 
   return (
     <main className="page">
-      <form className="auth-form" onSubmit={handleSubmit}>
-        <h2>Log in</h2>
+      <form className="card auth-card auth-form" onSubmit={handleSubmit}>
+        <div className="auth-heading">
+          <span className="brand-mark" aria-hidden="true">G</span>
+          <h1>Log in</h1>
+          <p className="muted">Use the account the university gave you.</p>
+        </div>
 
-        <label>Email</label>
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <div className="field">
+          <label htmlFor="login-email">Email</label>
+          <input
+            id="login-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
 
-        <label>Password</label>
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <div className="field">
+          <label htmlFor="login-password">Password</label>
+          <input
+            id="login-password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
 
-        <button type="submit">Log in</button>
-        {error && <p className="error">{error}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
+        <button type="submit" className="btn-primary btn-block">Log in</button>
 
-        <p>Accounts are issued by the university. Ask your administrator if you do not have one.</p>
+        <p className="auth-note">
+          Accounts are issued by the university. Ask your administrator if you do not have one.
+        </p>
       </form>
     </main>
   );

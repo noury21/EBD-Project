@@ -1,10 +1,124 @@
+/* Design tokens: the German flag palette (black, red, gold) */
+:root {
+  --ink: #141414;
+  --brand: #dd0000;
+  --brand-dark: #b30000;
+  --brand-soft: #ffe1e1;
+  --gold: #ffce00;
+  --gold-soft: #fff3c4;
+  --bg: #fffaf0;
+  --surface: #ffffff;
+  --text: #141414;
+  --muted: #5c5a55;
+  --line: #ece5d5;
+  --success: #12804a;
+  --success-soft: #dcf5e6;
+  --warning: #6e5200;
+  --warning-soft: var(--gold-soft);
+  --danger: #dd0000;
+  --danger-soft: #ffe1e1;
+  --radius: 16px;
+  --radius-sm: 10px;
+  /* Hard "sticker" shadows give the playful look */
+  --shadow: 4px 4px 0 var(--ink);
+  --shadow-lg: 7px 7px 0 var(--ink);
+  --focus: 0 0 0 4px rgba(255, 206, 0, 0.75);
+  --font: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  color: #222;
-  background: #f7f7f7;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+  background-color: var(--bg);
+  /* A soft dotted paper background */
+  background-image: radial-gradient(rgba(20, 20, 20, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
 }
 
-a { color: #b00020; }
+h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 0.5em; font-weight: 800; letter-spacing: -0.01em; }
+h1 { font-size: 1.9rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0 0 0.75em; }
+
+a { color: var(--brand); font-weight: 600; text-decoration: none; }
+a:hover { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; }
+
+::selection { background: var(--gold); color: var(--ink); }
+
+/* Form controls: every input looks the same across the app */
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--brand); }
+textarea { resize: vertical; }
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+label { font-weight: 700; font-size: 0.9rem; }
+
+/* Buttons: plain buttons are secondary; add .btn-primary for the main action */
+button,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 18px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+}
+button:hover,
+.btn:hover {
+  text-decoration: none;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+  background: var(--gold-soft);
+}
+button:active,
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+button:focus-visible,
+.btn:focus-visible { outline: none; box-shadow: var(--focus); }
+button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: 3px 3px 0 var(--ink); }
+
+.btn-primary { color: #fff; background: var(--brand); }
+.btn-primary:hover { background: var(--brand-dark); }
+
+.btn-danger { color: var(--danger); }
+.btn-danger:hover { background: var(--danger-soft); }
+
+.btn-sm { padding: 4px 11px; font-size: 0.8rem; box-shadow: 2px 2px 0 var(--ink); }
+.btn-sm:hover { box-shadow: 3px 3px 0 var(--ink); }
+.btn-block { width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

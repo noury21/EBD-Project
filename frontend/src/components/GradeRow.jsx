@@ -22,33 +22,51 @@ export default function GradeRow({ grade, isLecturer, onEdit, onDelete }) {
     }
   }
 
+  // How full the little bar next to the grade is (0 to 100)
+  const percent = Math.max(0, Math.min(100, (grade.gradeValue / grade.maxGrade) * 100));
+
   return (
     <tr>
-      <td>{grade.courseName}</td>
+      <td><strong>{grade.courseName}</strong></td>
       <td>{grade.semester}</td>
       <td>{isLecturer ? grade.student?.name : grade.lecturer?.name}</td>
       <td>
         {editing ? (
-          <input
-            type="number"
-            min="0"
-            max={grade.maxGrade}
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-          />
+          <span className="score">
+            <input
+              type="number"
+              min="0"
+              max={grade.maxGrade}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              aria-label="New grade"
+            />
+            <span className="muted">/ {grade.maxGrade}</span>
+          </span>
         ) : (
-          grade.gradeValue
-        )}{' '}
-        / {grade.maxGrade}
+          <span className="score">
+            <span className="score-value">
+              {grade.gradeValue} <span className="muted">/ {grade.maxGrade}</span>
+            </span>
+            <span className="score-bar" aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>
+          </span>
+        )}
       </td>
       {isLecturer && (
         <td>
-          {editing ? (
-            <button onClick={handleSave}>Save</button>
-          ) : (
-            <button onClick={() => setEditing(true)}>Edit</button>
-          )}
-          <button onClick={handleDelete}>Delete</button>
+          <div className="row-actions">
+            {editing ? (
+              <>
+                <button className="btn-primary btn-sm" onClick={handleSave}>Save</button>
+                <button className="btn-sm" onClick={() => { setValue(grade.gradeValue); setEditing(false); }}>
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <button className="btn-sm" onClick={() => setEditing(true)}>Edit</button>
+            )}
+            <button className="btn-danger btn-sm" onClick={handleDelete}>Delete</button>
+          </div>
         </td>
       )}
     </tr>

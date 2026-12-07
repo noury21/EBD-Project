@@ -33,8 +33,6 @@ const api = async (path, method = 'GET', body) => {
 const formatPrice = (price) => `${Number(price).toLocaleString()} EGP`;
 const formatDate = (date) => new Date(date).toLocaleDateString();
 
-const cardStyle = { border: '1px solid #ddd', borderRadius: 8, padding: 16, marginBottom: 12 };
-
 export default function Marketplace() {
   const [tab, setTab] = useState('browse'); // 'browse' or 'mine'
   const [available, setAvailable] = useState([]);
@@ -136,130 +134,149 @@ export default function Marketplace() {
 
   const tabButton = (name, label) => (
     <button
+      type="button"
+      className={`tab ${tab === name ? 'active' : ''}`}
+      aria-pressed={tab === name}
       onClick={() => setTab(name)}
-      style={{ fontWeight: tab === name ? 'bold' : 'normal', textDecoration: tab === name ? 'underline' : 'none' }}
     >
       {label}
     </button>
   );
 
   return (
-    <div style={{ maxWidth: 800, margin: '0 auto', padding: 20 }}>
-      <h1>Marketplace</h1>
-
-      {message && <p style={{ color: '#2f855a' }}>{message}</p>}
-      {error && <p style={{ color: '#c53030' }}>{error}</p>}
-
-      <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 12, marginBottom: 32 }}>
-        <h2>{editingId ? 'Edit listing' : 'Sell an item'}</h2>
-
-        <label>
-          Item details *
-          <textarea
-            name="itemDetails"
-            value={form.itemDetails}
-            onChange={handleChange}
-            rows={3}
-            placeholder="e.g. Casio fx-991ES calculator, works perfectly"
-            required
-          />
-        </label>
-
-        <label>
-          Price (EGP) *
-          <input type="number" name="price" value={form.price} onChange={handleChange} min="0" step="any" required />
-        </label>
-
-        <label>
-          Condition *
-          <select name="condition" value={form.condition} onChange={handleChange}>
-            {CONDITIONS.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label>
-          Contact information *
-          <input
-            name="contactInformation"
-            value={form.contactInformation}
-            onChange={handleChange}
-            placeholder="e.g. WhatsApp 01xxxxxxxxx"
-            required
-          />
-        </label>
-
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button type="submit">{editingId ? 'Save changes' : 'Post listing'}</button>
-          {editingId && (
-            <button type="button" onClick={resetForm}>
-              Cancel
-            </button>
-          )}
+    <main className="page page-wide">
+      <div className="page-header">
+        <div>
+          <h1>Marketplace</h1>
+          <p className="subtitle">Buy and sell books, calculators and more with other GIU students.</p>
         </div>
-      </form>
-
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-        {tabButton('browse', `Available listings (${available.length})`)}
-        {tabButton('mine', `My listings (${mine.length})`)}
       </div>
 
-      {loading && <p>Loading...</p>}
+      {message && <p className="alert alert-success" role="status">{message}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
 
-      {!loading && tab === 'browse' && (
-        available.length === 0 ? (
-          <p>There are no items for sale right now.</p>
-        ) : (
-          available.map((l) => (
-            <div key={l._id} style={cardStyle}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <strong>{formatPrice(l.price)}</strong>
-                <span>{l.condition}</span>
-              </div>
-              <p>{l.itemDetails}</p>
-              <p>Contact: {l.contactInformation}</p>
-              <p style={{ fontSize: 12, color: '#718096' }}>
-                Sold by {l.seller?.name || 'a student'} · posted {formatDate(l.createdAt)}
-                {mine.some((m) => m._id === l._id) && ' · (your listing)'}
-              </p>
+      <div className="split">
+        <form className="card auth-form" onSubmit={handleSubmit}>
+          <h2 className="card-title">{editingId ? 'Edit listing' : 'Sell an item'}</h2>
+
+          <div className="field">
+            <label htmlFor="item-details">Item details *</label>
+            <textarea
+              id="item-details"
+              name="itemDetails"
+              value={form.itemDetails}
+              onChange={handleChange}
+              rows={3}
+              placeholder="e.g. Casio fx-991ES calculator, works perfectly"
+              required
+            />
+          </div>
+
+          <div className="field-row">
+            <div className="field">
+              <label htmlFor="item-price">Price (EGP) *</label>
+              <input id="item-price" type="number" name="price" value={form.price} onChange={handleChange} min="0" step="any" required />
             </div>
-          ))
-        )
-      )}
 
-      {!loading && tab === 'mine' && (
-        mine.length === 0 ? (
-          <p>You haven't listed anything yet.</p>
-        ) : (
-          mine.map((l) => (
-            <div key={l._id} style={{ ...cardStyle, opacity: l.availabilityStatus === 'Sold' ? 0.6 : 1 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <strong>{formatPrice(l.price)}</strong>
-                <span style={{ fontWeight: 'bold', color: l.availabilityStatus === 'Sold' ? '#718096' : '#2f855a' }}>
-                  {l.availabilityStatus}
-                </span>
-              </div>
-              <p>{l.itemDetails}</p>
-              <p>Condition: {l.condition}</p>
-              <p>Contact: {l.contactInformation}</p>
-              <p style={{ fontSize: 12, color: '#718096' }}>Posted {formatDate(l.createdAt)}</p>
-
-              <div style={{ display: 'flex', gap: 8 }}>
-                {l.availabilityStatus === 'Available' && (
-                  <>
-                    <button onClick={() => startEditing(l)}>Edit</button>
-                    <button onClick={() => handleMarkSold(l._id)}>Mark as sold</button>
-                  </>
-                )}
-                <button onClick={() => handleDelete(l._id)}>Delete</button>
-              </div>
+            <div className="field">
+              <label htmlFor="item-condition">Condition *</label>
+              <select id="item-condition" name="condition" value={form.condition} onChange={handleChange}>
+                {CONDITIONS.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
             </div>
-          ))
-        )
-      )}
-    </div>
+          </div>
+
+          <div className="field">
+            <label htmlFor="item-contact">Contact information *</label>
+            <input
+              id="item-contact"
+              name="contactInformation"
+              value={form.contactInformation}
+              onChange={handleChange}
+              placeholder="e.g. WhatsApp 01xxxxxxxxx"
+              required
+            />
+          </div>
+
+          <div className="form-actions">
+            <button type="submit" className="btn-primary">{editingId ? 'Save changes' : 'Post listing'}</button>
+            {editingId && (
+              <button type="button" onClick={resetForm}>
+                Cancel
+              </button>
+            )}
+          </div>
+        </form>
+
+        <div>
+          <div className="tabs" role="group" aria-label="Which listings to show">
+            {tabButton('browse', `Available listings (${available.length})`)}
+            {tabButton('mine', `My listings (${mine.length})`)}
+          </div>
+
+          {loading && <p className="loading">Loading listings…</p>}
+
+          {!loading && tab === 'browse' && (
+            available.length === 0 ? (
+              <div className="empty"><strong>Nothing for sale yet</strong>Be the first to post an item.</div>
+            ) : (
+              <div className="listing-grid">
+                {available.map((l) => (
+                  <article key={l._id} className="listing">
+                    <div className="item-head">
+                      <span className="price">{formatPrice(l.price)}</span>
+                      <span className="badge">{l.condition}</span>
+                    </div>
+                    <p>{l.itemDetails}</p>
+                    <p className="small"><strong>Contact:</strong> {l.contactInformation}</p>
+                    <p className="listing-footer">
+                      Sold by {l.seller?.name || 'a student'} · posted {formatDate(l.createdAt)}
+                      {mine.some((m) => m._id === l._id) && <> · <span className="badge badge-brand">Your listing</span></>}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            )
+          )}
+
+          {!loading && tab === 'mine' && (
+            mine.length === 0 ? (
+              <div className="empty"><strong>No listings yet</strong>Items you post will show up here.</div>
+            ) : (
+              <div className="listing-grid">
+                {mine.map((l) => (
+                  <article key={l._id} className={`listing ${l.availabilityStatus === 'Sold' ? 'sold' : ''}`}>
+                    <div className="item-head">
+                      <span className="price">{formatPrice(l.price)}</span>
+                      <span className={`badge ${l.availabilityStatus === 'Sold' ? '' : 'badge-success'}`}>
+                        {l.availabilityStatus}
+                      </span>
+                    </div>
+                    <p>{l.itemDetails}</p>
+                    <p className="small"><strong>Condition:</strong> {l.condition}</p>
+                    <p className="small"><strong>Contact:</strong> {l.contactInformation}</p>
+                    <p className="listing-footer">Posted {formatDate(l.createdAt)}</p>
+
+                    <div className="listing-actions">
+                      {l.availabilityStatus === 'Available' && (
+                        <>
+                          <button className="btn-sm" onClick={() => startEditing(l)}>Edit</button>
+                          <button className="btn-sm" onClick={() => handleMarkSold(l._id)}>Mark as sold</button>
+                        </>
+                      )}
+                      <button className="btn-danger btn-sm" onClick={() => handleDelete(l._id)}>Delete</button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )
+          )}
+        </div>
+      </div>
+    </main>
   );
 }

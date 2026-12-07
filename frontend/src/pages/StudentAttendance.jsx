@@ -34,16 +34,20 @@ export default function StudentAttendance() {
     }
   }
 
-  if (loading) return <main className="page"><p>Loading...</p></main>;
+  if (loading) return <main className="page page-wide"><p className="loading">Loading attendance…</p></main>;
 
   // One row per course
   const summaryRows = data.summary.map((item) => (
     <tr key={`${item.courseName}-${item.group}`}>
-      <td>{item.courseName}</td>
+      <td><strong>{item.courseName}</strong></td>
       <td>{item.group}</td>
       <td>{item.attended}</td>
       <td>{item.missed}</td>
-      <td>{item.warning ? 'Warning: too many absences' : 'OK'}</td>
+      <td>
+        {item.warning
+          ? <span className="badge badge-danger">Too many absences</span>
+          : <span className="badge badge-success">OK</span>}
+      </td>
     </tr>
   ));
 
@@ -52,61 +56,85 @@ export default function StudentAttendance() {
     <tr key={r._id}>
       <td>{r.session.courseName}</td>
       <td>{r.session.group}</td>
-      <td>{r.status}</td>
+      <td>
+        <span className={`badge ${r.status === 'Present' ? 'badge-success' : 'badge-danger'}`}>{r.status}</span>
+      </td>
       <td>{new Date(r.createdAt).toLocaleString()}</td>
     </tr>
   ));
 
   return (
     <main className="page page-wide">
-      <form className="auth-form" onSubmit={handleMark}>
-        <h2>Mark yourself present</h2>
+      <div className="page-header">
+        <div>
+          <h1>Attendance</h1>
+          <p className="subtitle">Check in to your session and follow your attendance in each course.</p>
+        </div>
+      </div>
 
-        <label>Session code</label>
-        <input
-          value={sessionCode}
-          onChange={(e) => setSessionCode(e.target.value)}
-          maxLength={6}
-          required
-        />
+      <div className="split">
+        <form className="card auth-form" onSubmit={handleMark}>
+          <h2 className="card-title">Mark yourself present</h2>
 
-        <button type="submit">Mark present</button>
-        {message && <p>{message}</p>}
-        {error && <p className="error">{error}</p>}
-      </form>
+          <div className="field">
+            <label htmlFor="session-code">Session code</label>
+            <input
+              id="session-code"
+              className="code"
+              value={sessionCode}
+              onChange={(e) => setSessionCode(e.target.value)}
+              maxLength={6}
+              placeholder="ABC123"
+              autoComplete="off"
+              required
+            />
+            <span className="hint">Your TA shows this code at the start of the session.</span>
+          </div>
 
-      <h2>My attendance by course</h2>
-      {data.summary.length === 0 ? (
-        <p>No attendance yet.</p>
-      ) : (
-        <table className="grades">
-          <thead>
-            <tr>
-              <th>Course</th>
-              <th>Group</th>
-              <th>Attended</th>
-              <th>Missed</th>
-              <th>Warning</th>
-            </tr>
-          </thead>
-          <tbody>{summaryRows}</tbody>
-        </table>
-      )}
+          {message && <p className="alert alert-success" role="status">{message}</p>}
+          {error && <p className="error" role="alert">{error}</p>}
+          <button type="submit" className="btn-primary">Mark present</button>
+        </form>
+
+        <div>
+          <h2 className="section-title">My attendance by course</h2>
+          {data.summary.length === 0 ? (
+            <div className="empty">No attendance yet.</div>
+          ) : (
+            <div className="table-wrap">
+              <table className="grades">
+                <thead>
+                  <tr>
+                    <th>Course</th>
+                    <th>Group</th>
+                    <th>Attended</th>
+                    <th>Missed</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>{summaryRows}</tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
 
       {data.records.length > 0 && (
         <>
-          <h2>My records</h2>
-          <table className="grades">
-            <thead>
-              <tr>
-                <th>Course</th>
-                <th>Group</th>
-                <th>Status</th>
-                <th>Time</th>
-              </tr>
-            </thead>
-            <tbody>{recordRows}</tbody>
-          </table>
+          <h2 className="section-title">My records</h2>
+          <div className="table-wrap">
+            <table className="grades">
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Group</th>
+                  <th>Status</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody>{recordRows}</tbody>
+            </table>
+          </div>
         </>
       )}
     </main>

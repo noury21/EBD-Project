@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { getStudents, createGrade } from '../gradesApi';
 
 export default function AddGrade() {
@@ -49,46 +49,69 @@ export default function AddGrade() {
 
   return (
     <main className="page">
-      <form className="auth-form" onSubmit={handleSubmit}>
-        <h2>Add a grade</h2>
+      <div className="page-header">
+        <div>
+          <h1>Add a grade</h1>
+          <p className="subtitle">Record a grade for one of your students.</p>
+        </div>
+      </div>
 
-        <label>Student</label>
-        <select value={student} onChange={(e) => setStudent(e.target.value)} required>
-          <option value="">Choose a student</option>
-          {options}
-        </select>
+      <form className="card auth-form" onSubmit={handleSubmit}>
+        <div className="field">
+          <label htmlFor="grade-student">Student</label>
+          <select id="grade-student" value={student} onChange={(e) => setStudent(e.target.value)} required>
+            <option value="">Choose a student</option>
+            {options}
+          </select>
+        </div>
 
-        <label>Course</label>
-        <input value={courseName} onChange={(e) => setCourseName(e.target.value)} required />
+        <div className="field">
+          <label htmlFor="grade-course">Course</label>
+          <input id="grade-course" value={courseName} onChange={(e) => setCourseName(e.target.value)} required />
+        </div>
 
-        <label>Semester</label>
-        <input
-          value={semester}
-          onChange={(e) => setSemester(e.target.value)}
-          placeholder="Winter 2026"
-          required
-        />
+        <div className="field">
+          <label htmlFor="grade-semester">Semester</label>
+          <input
+            id="grade-semester"
+            value={semester}
+            onChange={(e) => setSemester(e.target.value)}
+            placeholder="Winter 2026"
+            required
+          />
+        </div>
 
-        <label>Grade</label>
-        <input
-          type="number"
-          min="0"
-          value={gradeValue}
-          onChange={(e) => setGradeValue(e.target.value)}
-          required
-        />
+        <div className="field-row">
+          <div className="field">
+            <label htmlFor="grade-value">Grade</label>
+            <input
+              id="grade-value"
+              type="number"
+              min="0"
+              value={gradeValue}
+              onChange={(e) => setGradeValue(e.target.value)}
+              required
+            />
+          </div>
 
-        <label>Out of</label>
-        <input
-          type="number"
-          min="1"
-          value={maxGrade}
-          onChange={(e) => setMaxGrade(e.target.value)}
-          required
-        />
+          <div className="field">
+            <label htmlFor="grade-max">Out of</label>
+            <input
+              id="grade-max"
+              type="number"
+              min="1"
+              value={maxGrade}
+              onChange={(e) => setMaxGrade(e.target.value)}
+              required
+            />
+          </div>
+        </div>
 
-        <button type="submit">Add grade</button>
-        {error && <p className="error">{error}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
+        <div className="form-actions">
+          <button type="submit" className="btn-primary">Add grade</button>
+          <Link to="/grades" className="btn">Cancel</Link>
+        </div>
       </form>
     </main>
   );

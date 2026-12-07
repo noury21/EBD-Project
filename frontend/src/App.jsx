@@ -32,6 +32,10 @@ export default function App() {
       {/* Teammates add their pages here, wrapped in ProtectedRoute, e.g.
       <Route path="/listings" element={<ProtectedRoute><Listings /></ProtectedRoute>} /> */}
       </Routes>
+      <footer className="site-footer">
+        <span className="mini-flag" aria-hidden="true" />
+        GIU App · Academic and campus services for GIU students and staff
+      </footer>
     </BrowserRouter>
   );
 }

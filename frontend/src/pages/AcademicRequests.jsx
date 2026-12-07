@@ -6,6 +6,14 @@ import {
   withdrawAcademicRequest,
 } from '../academicRequestsApi';
 
+// Badge colour for each request status
+const STATUS_BADGES = {
+  Pending: 'badge-warning',
+  Approved: 'badge-success',
+  Rejected: 'badge-danger',
+  Withdrawn: '',
+};
+
 const emptyForm = {
   examType: 'Midterm',
   courseDetails: '',
@@ -117,70 +125,99 @@ export default function AcademicRequests() {
   }
 
   return (
-    <main className="page">
-      <h2>Exam Requests</h2>
-      {message && <p role="status">{message}</p>}
+    <main className="page page-wide">
+      <div className="page-header">
+        <div>
+          <h1>Exam Requests</h1>
+          <p className="subtitle">Ask for an exam excuse or a make-up exam, and follow its status.</p>
+        </div>
+      </div>
+
+      {message && <p className="alert alert-success" role="status">{message}</p>}
       {error && <p className="error" role="alert">{error}</p>}
 
-      <form onSubmit={submit}>
-        <fieldset className="auth-form exam-request-form" disabled={loading || saving}>
-          <legend>{editingId ? 'Edit exam request' : 'Submit an exam excuse'}</legend>
+      <div className="split">
+        <form onSubmit={submit}>
+          <fieldset className="auth-form exam-request-form" disabled={loading || saving}>
+            <legend>{editingId ? 'Edit exam request' : 'Submit an exam excuse'}</legend>
 
-          <label htmlFor="exam-type">Exam type</label>
-          <select id="exam-type" name="examType" value={form.examType} onChange={changeField}>
-            <option>Midterm</option>
-            <option>Final</option>
-          </select>
+            <div className="field">
+              <label htmlFor="exam-type">Exam type</label>
+              <select id="exam-type" name="examType" value={form.examType} onChange={changeField}>
+                <option>Midterm</option>
+                <option>Final</option>
+              </select>
+            </div>
 
-          <label htmlFor="exam-course">Course and exam date</label>
-          <input id="exam-course" name="courseDetails" value={form.courseDetails}
-            onChange={changeField} maxLength={190} placeholder="EBD, 7 December 2026" required />
+            <div className="field">
+              <label htmlFor="exam-course">Course and exam date</label>
+              <input id="exam-course" name="courseDetails" value={form.courseDetails}
+                onChange={changeField} maxLength={190} placeholder="EBD, 7 December 2026" required />
+            </div>
 
-          <label htmlFor="exam-reason">Reason</label>
-          <textarea id="exam-reason" name="reason" rows={4} value={form.reason}
-            onChange={changeField} maxLength={2000} required />
+            <div className="field">
+              <label htmlFor="exam-reason">Reason</label>
+              <textarea id="exam-reason" name="reason" rows={4} value={form.reason}
+                onChange={changeField} maxLength={2000} required />
+            </div>
 
-          <label htmlFor="exam-document">Supporting-document link</label>
-          <input id="exam-document" name="supportingDocumentLink" type="url"
-            value={form.supportingDocumentLink} onChange={changeField} maxLength={2048} required />
+            <div className="field">
+              <label htmlFor="exam-document">Supporting-document link</label>
+              <input id="exam-document" name="supportingDocumentLink" type="url"
+                value={form.supportingDocumentLink} onChange={changeField} maxLength={2048}
+                placeholder="https://" required />
+            </div>
 
-          <label>
-            <input name="makeUp" type="checkbox" checked={form.makeUp} onChange={changeField} />
-            {' '}Also request a make-up exam
-          </label>
+            <label className="checkbox">
+              <input name="makeUp" type="checkbox" checked={form.makeUp} onChange={changeField} />
+              Also request a make-up exam
+            </label>
 
-          <button type="submit">{editingId ? 'Save changes' : 'Submit request'}</button>
-          {editingId && <button type="button" onClick={resetForm}>Cancel edit</button>}
-        </fieldset>
-      </form>
+            <div className="form-actions">
+              <button type="submit" className="btn-primary">{editingId ? 'Save changes' : 'Submit request'}</button>
+              {editingId && <button type="button" onClick={resetForm}>Cancel edit</button>}
+            </div>
+          </fieldset>
+        </form>
 
-      <h3>My Requests</h3>
-      {loading && <p role="status">Loading requests…</p>}
-      {listError && <p className="error" role="alert">{listError} Refresh to reload your history.</p>}
-      {!loading && !listError && requests.length === 0 && <p>No requests yet.</p>}
-      <ul className="exam-request-list">
-        {requests.map((request) => (
-          <li key={request._id}>
-            <h4>{request.examDetails}</h4>
-            <p>{request.reason}</p>
-            <p>Status: <strong>{request.status}</strong></p>
-            <p>Make-up exam requested: {request.requestType === 'Make-up Registration' ? 'Yes' : 'No'}</p>
-            {/^https?:\/\//i.test(request.supportingDocumentLink) && (
-              <p><a href={request.supportingDocumentLink} target="_blank" rel="noreferrer">Supporting document</a></p>
-            )}
-            {request.status === 'Pending' && (
-              <div className="exam-request-actions">
-                <button type="button" disabled={saving} onClick={() => startEditing(request)}>
-                  Edit
-                </button>
-                <button type="button" disabled={saving} onClick={() => withdraw(request)}>
-                  Withdraw
-                </button>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+        <div>
+          <h2 className="section-title">My Requests</h2>
+          {loading && <p className="loading" role="status">Loading requests…</p>}
+          {listError && <p className="error" role="alert">{listError} Refresh to reload your history.</p>}
+          {!loading && !listError && requests.length === 0 && (
+            <div className="empty"><strong>No requests yet</strong>Requests you submit will show up here.</div>
+          )}
+          <ul className="exam-request-list">
+            {requests.map((request) => (
+              <li key={request._id}>
+                <div className="item-head">
+                  <h4>{request.examDetails}</h4>
+                  <span className={`badge ${STATUS_BADGES[request.status] ?? ''}`}>{request.status}</span>
+                </div>
+                <p>{request.reason}</p>
+                <div className="item-meta">
+                  <span>
+                    Make-up exam requested: <strong>{request.requestType === 'Make-up Registration' ? 'Yes' : 'No'}</strong>
+                  </span>
+                  {/^https?:\/\//i.test(request.supportingDocumentLink) && (
+                    <a href={request.supportingDocumentLink} target="_blank" rel="noreferrer">Supporting document ↗</a>
+                  )}
+                </div>
+                {request.status === 'Pending' && (
+                  <div className="exam-request-actions">
+                    <button type="button" className="btn-sm" disabled={saving} onClick={() => startEditing(request)}>
+                      Edit
+                    </button>
+                    <button type="button" className="btn-danger btn-sm" disabled={saving} onClick={() => withdraw(request)}>
+                      Withdraw
+                    </button>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </main>
   );
 }

@@ -6,11 +6,12 @@ export default function ProtectedRoute({ children, roles }) {
   const token = localStorage.getItem('token');
   const user = JSON.parse(localStorage.getItem('user') || 'null');
 
-  if (!token) {
+  // Pages read the user's role, so both the token and the user must be there
+  if (!token || !user) {
     return <Navigate to="/login" />;
   }
 
-  if (roles && (!user || !roles.includes(user.role))) {
+  if (roles && !roles.includes(user.role)) {
     return <Navigate to="/grades" />;
   }
 
