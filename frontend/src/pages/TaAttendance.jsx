@@ -4,15 +4,25 @@ import {
   openSession,
   closeSession,
   getSessionRecords,
+  getStudents,
+  recordAttendance,
 } from '../attendanceApi';
+import { COURSES, COURSES_BY_CODE, TUTORIAL_GROUPS, courseLabel, sessionLabel } from './campus/courses';
 
 export default function TaAttendance() {
   const [sessions, setSessions] = useState([]);
   // One piece of state per input
   const [courseName, setCourseName] = useState('');
   const [group, setGroup] = useState('');
+  // The course whose sessions are listed ('' = every course)
+  const [shownCourse, setShownCourse] = useState('');
   // The session whose records are shown: { session, records }
   const [details, setDetails] = useState(null);
+  // The students to choose from, and the one being recorded
+  const [students, setStudents] = useState([]);
+  const [student, setStudent] = useState('');
+  const [status, setStatus] = useState('Present');
+  const [saved, setSaved] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -22,6 +32,9 @@ export default function TaAttendance() {
       .then((data) => setSessions(data))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
+    getStudents()
+      .then((data) => setStudents(data))
+      .catch((err) => setError(err.message));
   }, []);
 
   async function handleOpen(e) {
@@ -30,7 +43,7 @@ export default function TaAttendance() {
     setError('');
 
     try {
-      // No TA and no code: the back end adds them
+      // No TA: the back end adds it
       const session = await openSession({ courseName, group });
       // A new array: the new session first, then the old ones
       setSessions([session, ...sessions]);
@@ -60,6 +73,25 @@ export default function TaAttendance() {
     try {
       const data = await getSessionRecords(id);
       setDetails(data);
+      setStudent('');
+      setSaved('');
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleRecord(e) {
+    // Stop the browser from reloading the page
+    e.preventDefault();
+    setError('');
+    setSaved('');
+    try {
+      const record = await recordAttendance(details.session._id, student, status);
+      // The same records, with this student's swapped in or added
+      const others = details.records.filter((r) => r.student._id !== record.student._id);
+      setDetails({ ...details, records: [...others, record] });
+      setSaved(`${record.student.name}: ${record.status === 'Present' ? 'Attended' : 'Absent'}`);
+      setStudent('');
     } catch (err) {
       setError(err.message);
     }
@@ -67,12 +99,18 @@ export default function TaAttendance() {
 
   if (loading) return <main className="page page-wide"><p className="loading">Loading sessions…</p></main>;
 
+  // Only the chosen course's sessions, oldest first and numbered, like the portal
+  const shownSessions = sessions
+    .filter((s) => !shownCourse || s.courseName === shownCourse)
+    .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+  // Courses that have sessions but are not in the list (opened before it existed)
+  const otherCourses = [...new Set(sessions.map((s) => s.courseName))].filter((c) => !COURSES.includes(c));
+
   // One row per session
-  const sessionRows = sessions.map((s) => (
+  const sessionRows = shownSessions.map((s, i) => (
     <tr key={s._id}>
-      <td><strong>{s.courseName}</strong></td>
-      <td>{s.group}</td>
-      <td><span className="code">{s.sessionCode}</span></td>
+      <td className="muted">{i + 1}</td>
+      <td>{sessionLabel(s)}</td>
       <td>
         <span className={`badge ${s.isActive ? 'badge-success' : ''}`}>{s.isActive ? 'Open' : 'Closed'}</span>
       </td>
@@ -90,7 +128,7 @@ export default function TaAttendance() {
       <div className="page-header">
         <div>
           <h1>Attendance</h1>
-          <p className="subtitle">Open a session, share its code with your group, and see who attended.</p>
+          <p className="subtitle">Open a session, then record each student as attended or absent.</p>
         </div>
       </div>
 
@@ -102,12 +140,18 @@ export default function TaAttendance() {
 
           <div className="field">
             <label htmlFor="session-course">Course</label>
-            <input id="session-course" value={courseName} onChange={(e) => setCourseName(e.target.value)} required />
+            <select id="session-course" value={courseName} onChange={(e) => setCourseName(e.target.value)} required>
+              <option value="">[Choose Course]</option>
+              {COURSES_BY_CODE.map((c) => <option key={c} value={c}>{courseLabel(c)}</option>)}
+            </select>
           </div>
 
           <div className="field">
             <label htmlFor="session-group">Group</label>
-            <input id="session-group" value={group} onChange={(e) => setGroup(e.target.value)} placeholder="T3" required />
+            <select id="session-group" value={group} onChange={(e) => setGroup(e.target.value)} required>
+              <option value="">Choose a tutorial group</option>
+              {TUTORIAL_GROUPS.map((g) => <option key={g}>{g}</option>)}
+            </select>
           </div>
 
           <button type="submit" className="btn-primary">Open session</button>
@@ -115,16 +159,26 @@ export default function TaAttendance() {
 
         <div>
           <h2 className="section-title">My sessions</h2>
+          {sessions.length > 0 && (
+            <div className="filters">
+              <select value={shownCourse} onChange={(e) => setShownCourse(e.target.value)} aria-label="Course">
+                <option value="">[All Courses]</option>
+                {COURSES_BY_CODE.map((c) => <option key={c} value={c}>{courseLabel(c)}</option>)}
+                {otherCourses.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+          )}
           {sessions.length === 0 ? (
             <div className="empty">No sessions yet. Open one to get a code.</div>
+          ) : shownSessions.length === 0 ? (
+            <div className="empty">No sessions for this course yet.</div>
           ) : (
             <div className="table-wrap">
               <table className="grades">
                 <thead>
                   <tr>
-                    <th>Course</th>
-                    <th>Group</th>
-                    <th>Code</th>
+                    <th>#</th>
+                    <th>Session</th>
                     <th>Status</th>
                     <th></th>
                   </tr>
@@ -141,20 +195,49 @@ export default function TaAttendance() {
           <div className="page-header section-title">
             <div>
               <h2>
-                {details.session.courseName} · group {details.session.group}
+                {sessionLabel(details.session)}
               </h2>
               <p className="subtitle">
-                Code <span className="code">{details.session.sessionCode}</span>{' '}
                 <span className={`badge ${details.session.isActive ? 'badge-success' : ''}`}>
                   {details.session.isActive ? 'Open' : 'Closed'}
                 </span>{' '}
-                · {details.records.length} present
+                · {details.records.filter((r) => r.status === 'Present').length} attended
+                · {details.records.filter((r) => r.status === 'Absent').length} absent
               </p>
             </div>
           </div>
 
+          <form className="card attendance-entry" onSubmit={handleRecord}>
+            <h3 className="card-title">Record a student's attendance</h3>
+            <div className="field-row">
+              <div className="field">
+                <label htmlFor="record-student">Student</label>
+                <select id="record-student" value={student} onChange={(e) => setStudent(e.target.value)} required>
+                  <option value="">[Choose Student]</option>
+                  {students.map((st) => {
+                    const done = details.records.find((r) => r.student._id === st._id);
+                    return (
+                      <option key={st._id} value={st._id}>
+                        {st.name} ({st.email}){done ? ` - ${done.status === 'Present' ? 'Attended' : 'Absent'}` : ''}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="record-status">Attendance</label>
+                <select id="record-status" value={status} onChange={(e) => setStatus(e.target.value)}>
+                  <option value="Present">Attended</option>
+                  <option value="Absent">Absent</option>
+                </select>
+              </div>
+            </div>
+            {saved && <p className="alert alert-success" role="status">Saved. {saved}</p>}
+            <button type="submit" className="btn-primary">Save attendance</button>
+          </form>
+
           {details.records.length === 0 ? (
-            <div className="empty">No student has marked themselves present yet.</div>
+            <div className="empty">No attendance recorded for this session yet.</div>
           ) : (
             <div className="table-wrap">
               <table className="grades">
@@ -167,16 +250,16 @@ export default function TaAttendance() {
                   </tr>
                 </thead>
                 <tbody>
-                  {details.records.map((r) => (
+                  {[...details.records].sort((a, b) => a.student.name.localeCompare(b.student.name)).map((r) => (
                     <tr key={r._id}>
                       <td><strong>{r.student.name}</strong></td>
                       <td className="muted">{r.student.email}</td>
                       <td>
                         <span className={`badge ${r.status === 'Present' ? 'badge-success' : 'badge-danger'}`}>
-                          {r.status}
+                          {r.status === 'Present' ? 'Attended' : 'Absent'}
                         </span>
                       </td>
-                      <td>{new Date(r.createdAt).toLocaleString()}</td>
+                      <td>{new Date(r.updatedAt || r.createdAt).toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>

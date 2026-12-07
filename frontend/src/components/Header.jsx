@@ -54,11 +54,12 @@ export default function Header() {
           {user ? (
             <>
               {/* end: so "Grades" is not highlighted on /grades/add */}
-              <NavLink to="/grades" end>Grades</NavLink>
+              {['student', 'lecturer'].includes(user.role) && <NavLink to="/grades" end>Grades</NavLink>}
               {user.role === 'lecturer' && <NavLink to="/grades/add">Add a grade</NavLink>}
               {(user.role === 'student' || user.role === 'ta') && <NavLink to="/attendance">Attendance</NavLink>}
               {user.role === 'student' && <NavLink to="/academic-requests">Exam Requests</NavLink>}
               {user.role === 'student' && <NavLink to="/marketplace">Marketplace</NavLink>}
+              <NavLink to="/services">Services</NavLink>
               <span className="header-user">
                 <span className="avatar" aria-hidden="true">{user.name?.charAt(0).toUpperCase()}</span>
                 <span>

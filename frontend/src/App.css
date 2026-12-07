@@ -503,3 +503,293 @@ a.tile:hover .tile-icon { transform: rotate(-10deg) scale(1.12); }
   .hero h1 { font-size: 1.9rem; }
   .card, .exam-request-form { padding: 18px; }
 }
+
+/* =========================================================
+   Campus services (full product)
+   ========================================================= */
+
+/* Labelled fields: <label class="field"><span class="field-label">…</span><input/></label> */
+label.field { font-weight: 400; font-size: 1rem; }
+.field-label { font-weight: 700; font-size: 0.9rem; }
+
+.review-box { display: grid; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1.5px dashed var(--line); }
+.review-box .exam-request-actions { margin-top: 0; }
+
+.link-button {
+  display: inline;
+  padding: 0;
+  color: var(--brand);
+  background: none;
+  border: none;
+  box-shadow: none;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 2px;
+}
+.link-button:hover { background: none; box-shadow: none; transform: none; }
+
+/* Home: campus service chips */
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--ink);
+  font-size: 0.88rem;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.chip:hover { text-decoration: none; background: var(--gold); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.home-more { margin: 20px 0 0; text-align: center; color: var(--muted); }
+
+/* Schedules: one column per day */
+/* Timetable: days down the side, GIU periods across the top */
+.timetable { width: 100%; min-width: 980px; border-collapse: collapse; table-layout: fixed; }
+.timetable th,
+.timetable td { padding: 6px; vertical-align: top; border: 1.5px solid var(--line); }
+.timetable thead th {
+  padding: 10px 6px;
+  color: var(--gold);
+  font-size: 0.78rem;
+  background: var(--ink);
+}
+.timetable thead th span { display: block; margin-top: 2px; color: #fff; font-weight: 500; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.72rem; }
+.timetable thead th:first-child { width: 100px; }
+.timetable tbody th { padding: 10px; text-align: left; font-size: 0.9rem; background: var(--gold-soft); }
+.timetable td.free { color: var(--muted); font-size: 0.8rem; text-align: center; vertical-align: middle; }
+.timetable td.day-off { font-weight: 800; text-align: center; vertical-align: middle; background: var(--gold); }
+.timetable .slot { margin-bottom: 0; padding: 8px; font-size: 0.82rem; box-shadow: 2px 2px 0 var(--ink); }
+.timetable .slot + .slot { margin-top: 6px; }
+.timetable .slot strong { line-height: 1.25; }
+.slot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-left-width: 6px;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.slot-lecture { border-left-color: var(--brand); }
+.slot-tutorial { border-left-color: var(--gold); }
+.slot-lab { border-left-color: var(--ink); }
+.slot .btn-sm { align-self: flex-start; margin-top: 6px; }
+
+/* Food court */
+.split-reverse { grid-template-columns: 1fr 320px; }
+.sticky { position: sticky; top: 96px; }
+.qty { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 8px; }
+.qty span { min-width: 18px; text-align: center; font-weight: 800; }
+.receipt { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 0.9rem; }
+.receipt li { display: flex; justify-content: space-between; gap: 10px; }
+.receipt-total { margin-top: 4px; padding-top: 8px; border-top: 2px dashed var(--ink); font-size: 1rem; }
+.progress { display: flex; gap: 6px; margin: 6px 0 4px; padding: 0; list-style: none; counter-reset: step; }
+.progress li {
+  flex: 1;
+  padding: 4px 6px;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: #f2eee5;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+}
+.progress li.done { color: var(--ink); background: var(--gold); }
+
+/* Exam seats */
+.listing.selected { background: var(--gold-soft); }
+.hall-front {
+  margin: 10px 0 14px;
+  padding: 6px;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  background: var(--ink);
+  border-radius: 8px;
+}
+.seat-grid { display: grid; gap: 5px; overflow-x: auto; padding-bottom: 6px; }
+.seat-row-label { display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; }
+.seat {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 28px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border: 2px solid var(--ink);
+  border-radius: 7px 7px 3px 3px;
+}
+.seat.free { background: var(--surface); }
+.seat.taken { color: #fff; background: #9a968e; border-color: #9a968e; }
+.seat.mine { color: #fff; background: var(--brand); box-shadow: 0 0 0 3px var(--gold); }
+.seat-legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 12px 0; font-size: 0.85rem; }
+.seat-legend .seat { display: inline-block; width: 18px; min-width: 18px; height: 18px; vertical-align: middle; border: 2px solid var(--ink); }
+
+/* Online assessments */
+.quiz { display: grid; gap: 16px; }
+.question { margin: 0; }
+.question legend { float: left; width: 100%; margin-bottom: 12px; font-weight: 700; }
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  font-weight: 500;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.option input { width: auto; }
+.option.picked { border-color: var(--ink); background: var(--gold-soft); }
+.option.correct { border-color: var(--success); background: var(--success-soft); }
+.option.wrong { border-color: var(--brand); background: var(--danger-soft); }
+.score-banner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+  padding: 18px 24px;
+  color: #fff;
+  background: var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 6px 6px 0 var(--gold);
+  font-weight: 700;
+}
+.score-big { font-size: 2.2rem; font-weight: 800; color: var(--gold); }
+.score-chip { margin: auto 0 0; padding: 6px 10px; background: var(--gold-soft); border: 1.5px dashed var(--ink); border-radius: 8px; }
+.question-editor { display: grid; gap: 10px; margin: 0; padding: 16px; border: 2px dashed var(--ink); border-radius: var(--radius-sm); }
+.question-editor legend { padding: 0 6px; font-weight: 800; }
+.option-editor { display: flex; align-items: center; gap: 8px; }
+.option-editor input[type='radio'] { width: 20px; height: 20px; flex: none; accent-color: var(--brand); }
+
+/* Course evaluations */
+.stars { display: flex; gap: 4px; }
+.star,
+.star:hover,
+.star:active {
+  padding: 0 4px;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: #d8d2c4;
+  background: none;
+  border: none;
+  box-shadow: none;
+  transform: none;
+}
+.star.on { color: var(--gold); text-shadow: 1px 1px 0 var(--ink); }
+.star:hover { color: var(--brand); }
+.rating-row { display: grid; grid-template-columns: 1fr 90px 34px; align-items: center; gap: 8px; }
+.rating-row .score-bar { width: 100%; }
+details summary { cursor: pointer; font-weight: 700; }
+
+/* Course work */
+.upload-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: center; margin-top: 14px; }
+.upload-row input[type='file'] { padding: 7px; font-size: 0.85rem; }
+
+/* Events */
+.date-tile {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  padding: 4px 0;
+  line-height: 1.1;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 2px 2px 0 var(--brand);
+}
+.date-tile span { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--brand); }
+.date-tile strong { font-size: 1.3rem; }
+
+@media (max-width: 800px) {
+  .split-reverse { grid-template-columns: 1fr; }
+  .sticky { position: static; }
+  .upload-row { grid-template-columns: 1fr; }
+}
+
+.nowrap,
+.receipt strong { white-space: nowrap; }
+.tabs { border-radius: 18px; }
+@media (max-width: 520px) {
+  .progress { flex-wrap: wrap; }
+  .progress li { flex: 1 1 40%; }
+}
+
+/* Food court: stores and pickup codes */
+.store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.store,
+.store:hover,
+.store:active {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px;
+  color: var(--ink);
+  text-align: left;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.store:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+.store.active { background: var(--gold); }
+.store-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 4px;
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.1rem;
+  background: var(--brand);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+.store:nth-child(3n + 2) .store-mark { background: var(--ink); }
+.store:nth-child(3n + 3) .store-mark { color: var(--ink); background: var(--gold-soft); }
+.store-name { font-weight: 800; font-size: 1.05rem; }
+.store-count { color: var(--muted); font-size: 0.8rem; font-weight: 500; }
+.store.active .store-count { color: var(--ink); }
+.pickup-code {
+  align-self: flex-start;
+  padding: 6px 14px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: var(--gold-soft);
+  border: 2px dashed var(--ink);
+  border-radius: 10px;
+}
+.listing.pickup.ready { background: #e3f7e6; }
+.listing.pickup.ready .pickup-code { background: var(--gold); border-style: solid; }
+.listing .progress { gap: 4px; }
+.listing .progress li { padding: 3px 2px; font-size: 0.66rem; white-space: nowrap; }
+
+/* Grades: one tab per semester, one card per course */
+.semester-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+.course-grades { margin-top: 1.25rem; }
+.course-grades-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.75rem; }
+.course-grades-head .card-title { margin: 0; }
+
+/* TA attendance: the form to record one student */
+.attendance-entry { margin-bottom: 1.25rem; }
+.attendance-entry .card-title { margin-top: 0; }
+.page-note { margin-top: 1rem; }
+.semester-picker { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-bottom: 0.25rem; }
+.semester-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; color: var(--muted); }
+.semester-tabs .no-grades:not([aria-selected='true']) { opacity: 0.55; }

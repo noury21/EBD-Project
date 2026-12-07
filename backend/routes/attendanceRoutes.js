@@ -5,7 +5,8 @@ import {
   handleGetMySessions,
   handleCloseSession,
   handleGetSessionRecords,
-  handleMarkPresent,
+  handleGetStudents,
+  handleRecordAttendance,
   handleGetMyAttendance,
 } from '../controllers/attendanceController.js';
 
@@ -19,9 +20,10 @@ router.post('/sessions', allowRoles('ta'), handleOpenSession);
 router.get('/sessions', allowRoles('ta'), handleGetMySessions);
 router.put('/sessions/:id/close', allowRoles('ta'), handleCloseSession);
 router.get('/sessions/:id/records', allowRoles('ta'), handleGetSessionRecords);
+router.put('/sessions/:id/records', allowRoles('ta'), handleRecordAttendance);
+router.get('/students', allowRoles('ta'), handleGetStudents);
 
 // Students
-router.post('/mark', allowRoles('student'), handleMarkPresent);
 router.get('/my', allowRoles('student'), handleGetMyAttendance);
 
 export default router;

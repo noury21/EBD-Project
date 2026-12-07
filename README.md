@@ -16,7 +16,7 @@
 
 ## 2. The idea
 
-GIU App is a university services web application for students and staff (TAs and lecturers) at the German International University. It brings selected academic and campus services into one platform. Students can view their grades and attendance, submit examination requests, and use a marketplace to list and discover second-hand stationery. TAs can manage attendance for their assigned courses, while lecturers can enter grades for their assigned courses. The aim is to reduce reliance on scattered systems, paper forms, and informal messaging groups by providing role-based access to relevant university services.
+GIU App is a university services web application for students and staff (TAs and lecturers) at the German International University. It brings selected academic and campus services into one platform. Students can view their grades and attendance, submit examination requests, and use a marketplace to list and discover second-hand stationery. TAs can manage attendance for their assigned courses, while lecturers can enter quiz, assignment, project, lab test, midterm and final grades for theirs. The aim is to reduce reliance on scattered systems, paper forms, and informal messaging groups by providing role-based access to relevant university services.
 
 ## 3. Features
 
@@ -25,25 +25,27 @@ GIU App is a university services web application for students and staff (TAs and
 - Secure login for students and staff. There is no public registration: the university creates every account (students, teaching assistants and lecturers) and gives each user their email and password.
 - Role-based dashboards and permissions for students, teaching assistants, and lecturers.
 - Students can view their current and previous grades and academic transcript.
-- Lecturers can enter, edit, and delete grades for students in their assigned courses.
+- Lecturers can enter, edit, and delete quiz, assignment, project, lab test, midterm, and final grades for students in their assigned courses.
 - Students can view attendance records and absence warnings.
-- Teaching assistants can open and close attendance sessions for their assigned courses; students can mark themselves present using a session code.
+- Teaching assistants can open and close attendance sessions for their assigned courses and record each student as attended or absent.
 - Students can submit examination excuses and make-up examination registration requests and follow their request status.
 - Authorized staff can review examination requests in the complete product. Staff review and approval workflows are outside the use cases implemented for this course.
 - Students can create, browse, edit, mark as sold, and delete their own marketplace listings.
 - Students can send purchase requests for marketplace items. Purchase-request handling is part of the complete product and is not included in the course implementation.
-- Students can view their course schedules, group schedules, and submit group-change requests.
-- Students and staff can browse food court menu items and prices, place food orders, and view order status.
+- Students can view their course schedules and the timetable of their tutorial group (T1 to T10; lectures are for all groups), and submit group-change requests.
+- Students and staff can order ahead from the campus food court stores (Essen, Bimbo, Demsh2, Loaded, Puro, Seven Two, Gad, Muliri), for example during a tutorial, choose a pickup time, and collect the order at the counter with a pickup code instead of queueing.
 - Students and staff can reserve food court tables and manage or cancel their reservations.
-- Additional university services may include exam-seat selection, online assessments, remarking requests, course evaluations, financial requests, course-work uploads, summer and language course registration, thesis and internship services, bus and trip reservations, event registration, and carpooling. These are part of the full product vision and are not included in the course implementation.
+- Additional university services: exam-seat assignment, online assessments, remarking requests, course evaluations, financial requests, course-work grades, summer and language course registration, thesis and internship services, bus and trip reservations, event registration, and carpooling.
+
+The schedules, food court ordering and the additional services above are built as extra campus services, beyond the five course use cases (see 3.4). Food court table reservations, bus and trip reservations, staff review of exam requests, marketplace purchase requests, transcripts and course assignment are not built.
 
 ### 3.2 The use cases we will build
 
 | # | Use case | What the user does | What they see | What is stored |
 |---|---|---|---|---|
 | 1 | Login | Logs in with the email and password the university gave them, and logs out. Accounts are created by the university, not by self-registration (agreed with our TA). | Their home page, with their name and role-based links in the header | A User with a name, email, role (student, TA or lecturer) and the password hashed |
-| 2 | Enter and check grades | A lecturer adds a grade for a student in a course, edits it, or deletes it. A student opens their grades and views results by course and semester. | Lecturers see the grades they entered. Students see only their own grades and results. | A Grade document linked to the student, course, and lecturer who entered it. |
-| 3 | Mark and show attendance | A teaching assistant opens an attendance session for a course and group, then closes it. A student enters the session code to mark themselves present. | Teaching assistants see session details and attendance records. Students see their attendance by course and any absence warning. | An AttendanceSession document and Attendance documents linking each student to the relevant session. |
+| 2 | Enter and check grades | A lecturer adds a grade for a student in a course (a quiz, assignment, project, lab test, midterm or final), edits it, or deletes it. A student opens their grades, sees each course's grades by type, and picks a previous semester to see its grades. | Lecturers see the grades they entered. Students see only their own grades and results. | A Grade document linked to the student, course, and the lecturer who entered it. |
+| 3 | Mark and show attendance | A teaching assistant opens an attendance session for a course and tutorial group, picks each student from a list and records them as attended or absent, then closes the session. | Teaching assistants see session details and attendance records. Students see their attendance by course and any absence warning. | An AttendanceSession document and Attendance documents linking each student to the relevant session. |
 | 4 | Submit an exam excuse and make-up registration request | A student submits an excuse for a midterm or final exam, provides the reason and supporting-document link, and indicates whether they request make-up registration. The student can edit or withdraw a request while it is pending. | The student sees confirmation, their submitted requests, and each request's current status. Staff review/approval is outside this course use case. | An AcademicRequest document linked to the student, including exam details, reason, attachment link, make-up request, and status. |
 | 5 | Sell items on the marketplace | A student creates a listing, edits their own listing, marks it as sold, or deletes it. Other students browse available listings. Purchase requests are part of the full product but are not built in this course. | Students see available listings and a “My listings” view showing their own listings and their status. | A Listing document linked to the seller, including item details, price, condition, contact information, and availability status. |
 
@@ -54,13 +56,33 @@ Assigning courses to lecturers and teaching assistants is part of the full produ
 | Page | Student | Teaching assistant | Lecturer |
 |---|---|---|---|
 | Log in, home page, log out | ✓ | ✓ | ✓ |
-| Grades | Their own grades | Shown, but empty (TAs have no grades) | The grades they entered (edit, delete) |
+| Grades | Their own grades, by course and type, for this or a previous semester | | The grades they entered (edit, delete) |
 | Add a grade | | | ✓ |
-| Attendance | Mark present, see their attendance and warnings | Open and close sessions, see who attended | |
+| Attendance | See their attendance by course, session by session, and warnings | Open and close sessions, record each student as attended or absent | |
 | Exam Requests | ✓ | | |
 | Marketplace | ✓ | | |
 
 The back end checks the role on every request, so hiding a link is not the only protection.
+
+### 3.4 Extra campus services (full product, beyond the use cases)
+
+These are not part of the five graded use cases. They open from **Services** in the header. They use a fourth role, **admin** (university administration: student affairs, finance, food court), which only these services use.
+
+| Service | Students | Teaching assistants | Lecturers | Admin |
+|---|---|---|---|---|
+| Schedules | View the timetable by course and tutorial group (T1–T10) | View, add and remove slots | View, add and remove slots | View, add and remove any slot |
+| Group changes | Request a group change, cancel while pending | | | Approve or reject |
+| Exam seats | See their assigned seat on the hall map | | Create exams (seats are assigned automatically), see the seat plan | |
+| Online assessments | Take an open multiple-choice assessment once; marked by the server | | Create, open, close, delete, see results | |
+| Course work | Their quiz, assignment, project, lab test and midterm grades by course, for this or a previous semester | | The course-work grades they gave (edit, delete) | |
+| Remarking | Ask for one of their grades to be remarked | | Approve or reject requests on grades they gave | |
+| Course evaluations | Rate a course once per semester | See anonymous averages and comments | See anonymous averages and comments | See anonymous averages and comments |
+| Summer & language courses | Register or drop (limited places) | | | Add or delete courses, see who registered |
+| Thesis & internships | Propose a thesis or register an internship | | Approve or reject | |
+| Financial requests | Ask for an installment plan, refund, scholarship or fee waiver | | | Approve or reject |
+| Food court | Order ahead from one store, choose a pickup time, get a pickup code, follow and cancel orders | Same as students | Same as students | Run each store's pickup queue, add items, hide items |
+| Events | Register or cancel | Register; organise events and see the guest list | Same as TAs | Same as TAs, for any event |
+| Carpooling | Offer a ride, join or leave one, cancel own ride | Same as students | Same as students | |
 
 ## 4. Who owns what
 
@@ -81,18 +103,22 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   password: { type: String, required: true }, // stored hashed with bcrypt, never as plain text
-  role: { type: String, enum: ['student', 'ta', 'lecturer'], default: 'student' },
+  role: { type: String, enum: ['student', 'ta', 'lecturer', 'admin'], default: 'student' },
 }, { timestamps: true });
 ```
+
+`admin` is only used by the extra campus services (3.4).
 
 ### Grade
 
 ```js
 const gradeSchema = new mongoose.Schema({
   student: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  lecturer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  lecturer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }, // the lecturer who graded
   courseName: { type: String, required: true },
-  semester: { type: String, required: true },
+  semester: { type: String, required: true }, // e.g. "Winter 2026"
+  type: { type: String, enum: ['Quiz', 'Assignment', 'Project', 'Lab test', 'Midterm', 'Final'] },
+  title: { type: String, trim: true, maxlength: 60, default: '' }, // e.g. "Quiz 2"
   gradeValue: { type: Number, required: true },
   maxGrade: { type: Number, default: 100 }
 }, { timestamps: true });
@@ -114,7 +140,6 @@ const attendanceSessionSchema = new mongoose.Schema({
   courseName: { type: String, required: true },
   group: { type: String, required: true },
   ta: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  sessionCode: { type: String, required: true },
   isActive: { type: Boolean, default: true }
 }, { timestamps: true });
 ```
@@ -156,14 +181,15 @@ Every route except login needs the header `Authorization: Bearer <token>`, using
 | GET | `/api/auth/me` | Logged in | The logged-in user |
 | GET | `/api/grades` | Logged in | A lecturer gets the grades they entered; a student gets their own |
 | GET | `/api/grades/students` | Lecturer | The students to choose from when adding a grade |
-| POST | `/api/grades` | Lecturer | Add a grade |
+| POST | `/api/grades` | Lecturer | Add a grade: student, course, semester, type, optional title, grade and maximum |
 | PUT | `/api/grades/:id` | Lecturer | Edit a grade they entered |
 | DELETE | `/api/grades/:id` | Lecturer | Delete a grade they entered |
-| POST | `/api/attendance/sessions` | TA | Open a session; the server creates the session code |
+| POST | `/api/attendance/sessions` | TA | Open a session for `{ courseName, group }` |
 | GET | `/api/attendance/sessions` | TA | The sessions they opened |
 | PUT | `/api/attendance/sessions/:id/close` | TA | Close a session |
 | GET | `/api/attendance/sessions/:id/records` | TA | Who attended a session |
-| POST | `/api/attendance/mark` | Student | Mark themselves present with `{ sessionCode }` |
+| PUT | `/api/attendance/sessions/:id/records` | TA | Record one student with `{ student, status }`, status `Present` or `Absent`; recording again changes it |
+| GET | `/api/attendance/students` | TA | The students to choose from when recording attendance |
 | GET | `/api/attendance/my` | Student | Their attendance records, totals by course and warnings |
 | GET | `/api/academic-requests` | Student | Their exam requests |
 | POST | `/api/academic-requests` | Student | Submit an exam excuse (and make-up request) |
@@ -183,6 +209,27 @@ Every route except login needs the header `Authorization: Bearer <token>`, using
 - After 10 failed logins for one email within 15 minutes, that email is blocked from the same address for the rest of the 15 minutes.
 - There is no registration route, so nobody can create an account through the API.
 
+### Extra campus services
+
+All need a login; the role rules are in 3.4 and are enforced in `backend/routes/campus/index.js`. Models are in `backend/models/campus/`, controllers in `backend/controllers/campus/`.
+
+| Base path | Routes |
+|---|---|
+| `/api/schedules` | `GET /` (filter `?course=&group=`), `POST /`, `DELETE /:id` |
+| `/api/group-changes` | `GET /`, `POST /`, `PATCH /:id/cancel`, `PATCH /:id/review` |
+| `/api/financial-requests` | same four routes as group changes |
+| `/api/thesis-internship` | same four routes as group changes |
+| `/api/remark-requests` | same four routes as group changes |
+| `/api/food` | `GET /outlets`, `GET /menu`, `POST /menu`, `PATCH /menu/:id`, `POST /orders`, `GET /orders/mine`, `PATCH /orders/:id/cancel`, `GET /orders`, `PATCH /orders/:id/status` |
+| `/api/exam-seats` | `GET /`, `POST /`, `DELETE /:id`, `GET /:id/seats` |
+| `/api/assessments` | `GET /`, `POST /`, `GET /:id`, `PATCH /:id`, `DELETE /:id`, `POST /:id/attempts`, `GET /:id/attempts` |
+| `/api/evaluations` | `GET /mine`, `POST /`, `GET /summary` |
+| `/api/course-offerings` | `GET /`, `POST /`, `DELETE /:id`, `POST /:id/register`, `PATCH /:id/drop`, `GET /:id/registrations` |
+| `/api/events` | `GET /`, `POST /`, `DELETE /:id`, `POST /:id/register`, `DELETE /:id/register`, `GET /:id/registrations` |
+| `/api/carpool` | `GET /`, `POST /`, `PATCH /:id/cancel`, `POST /:id/join`, `DELETE /:id/join` |
+
+Prices and food-order totals are always taken from the database, assessment answers are never sent to students before they submit, and double bookings (exam seats, carpool seats) are checked on the server. Exam seats are assigned by the server in name order (A1, A2, ...) when an exam is created; a student added later gets the next free seat.
+
 ## 7. Run it locally
 
 ### Prerequisites
@@ -199,19 +246,22 @@ cd backend
 npm install
 # create backend/.env from backend/.env.example (see the table below)
 npm run seed-users
+npm run seed-campus   # sample data for the extra campus services
 npm start
 ```
 
 The API runs on http://localhost:3000.
 
 There is no registration page, so `npm run seed-users` creates the test accounts you log in with:
-2 lecturers, 2 teaching assistants and 6 students. It prints each email and password and saves them
-to `backend/test-users.credentials.txt`. Running it again skips accounts that already exist.
+2 lecturers, 2 teaching assistants, 6 students and 1 admin (`admin1@test.giu.edu`). It prints each email and password and saves them
+to `backend/test-users.credentials.txt`. Running it again skips accounts that already exist, so on an existing database it only adds the admin.
 
-To create one more account: `npm run create-user -- <email> <student|ta|lecturer> "<Full Name>"`.
+`npm run seed-campus` adds the 5-BI timetable (by GIU period), a final exam for each 5-BI course, a sample menu for each food court store (and removes menu items of stores that are not on campus), an assessment, random grades for every student in the 5-BI courses (full results with the final for the two previous semesters, and this semester's course work so far), summer and language courses, and events. It only fills collections that are empty. It also deletes the assignments and uploaded files left from the old course-work upload feature.
+
+To create one more account: `npm run create-user -- <email> <student|ta|lecturer|admin> "<Full Name>"`.
 It prints the new account's password.
 
-To change the role of an existing account: `npm run set-role -- <email> <student|ta|lecturer>`.
+To change the role of an existing account: `npm run set-role -- <email> <student|ta|lecturer|admin>`.
 
 | Variable in `.env` | What it is |
 |---|---|

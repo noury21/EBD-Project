@@ -1,6 +1,8 @@
 import { useState } from 'react';
 
-export default function GradeRow({ grade, isLecturer, onEdit, onDelete }) {
+// One grade. isLecturer: the lecturer who gave it, who can edit and delete it.
+// showCourse: false when the row is already under its course's heading.
+export default function GradeRow({ grade, isLecturer, showCourse = true, onEdit, onDelete }) {
   // Each row remembers if it is being edited, and the new value
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(grade.gradeValue);
@@ -27,8 +29,11 @@ export default function GradeRow({ grade, isLecturer, onEdit, onDelete }) {
 
   return (
     <tr>
-      <td><strong>{grade.courseName}</strong></td>
-      <td>{grade.semester}</td>
+      {showCourse && <td><strong>{grade.courseName}</strong></td>}
+      <td>
+        {grade.type ? <span className="badge">{grade.type}</span> : <span className="muted">Grade</span>}
+        {grade.title && <> {grade.title}</>}
+      </td>
       <td>{isLecturer ? grade.student?.name : grade.lecturer?.name}</td>
       <td>
         {editing ? (

@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getStudents, createGrade } from '../gradesApi';
+import { COURSES, GRADE_TYPES, recentSemesters } from './campus/courses';
 
 export default function AddGrade() {
   const [students, setStudents] = useState([]);
   // One piece of state per input
   const [student, setStudent] = useState('');
   const [courseName, setCourseName] = useState('');
-  const [semester, setSemester] = useState('');
+  const [semester, setSemester] = useState(recentSemesters()[0]);
+  const [type, setType] = useState('Quiz');
+  const [title, setTitle] = useState('');
   const [gradeValue, setGradeValue] = useState('');
   const [maxGrade, setMaxGrade] = useState(100);
   const [error, setError] = useState('');
@@ -31,6 +34,8 @@ export default function AddGrade() {
         student,
         courseName,
         semester,
+        type,
+        title,
         gradeValue: Number(gradeValue),
         maxGrade: Number(maxGrade),
       });
@@ -52,7 +57,7 @@ export default function AddGrade() {
       <div className="page-header">
         <div>
           <h1>Add a grade</h1>
-          <p className="subtitle">Record a grade for one of your students.</p>
+          <p className="subtitle">Record a quiz, assignment, project, lab test, midterm or final grade for a student.</p>
         </div>
       </div>
 
@@ -67,18 +72,37 @@ export default function AddGrade() {
 
         <div className="field">
           <label htmlFor="grade-course">Course</label>
-          <input id="grade-course" value={courseName} onChange={(e) => setCourseName(e.target.value)} required />
+          <select id="grade-course" value={courseName} onChange={(e) => setCourseName(e.target.value)} required>
+            <option value="">Choose a course</option>
+            {COURSES.map((c) => <option key={c}>{c}</option>)}
+          </select>
+        </div>
+
+        <div className="field-row">
+          <div className="field">
+            <label htmlFor="grade-type">Type</label>
+            <select id="grade-type" value={type} onChange={(e) => setType(e.target.value)} required>
+              {GRADE_TYPES.map((t) => <option key={t}>{t}</option>)}
+            </select>
+          </div>
+
+          <div className="field">
+            <label htmlFor="grade-title">Title (optional)</label>
+            <input
+              id="grade-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder={`${type} 1`}
+              maxLength={60}
+            />
+          </div>
         </div>
 
         <div className="field">
           <label htmlFor="grade-semester">Semester</label>
-          <input
-            id="grade-semester"
-            value={semester}
-            onChange={(e) => setSemester(e.target.value)}
-            placeholder="Winter 2026"
-            required
-          />
+          <select id="grade-semester" value={semester} onChange={(e) => setSemester(e.target.value)} required>
+            {recentSemesters().map((s, i) => <option key={s} value={s}>{s}{i === 0 ? ' (this semester)' : ''}</option>)}
+          </select>
         </div>
 
         <div className="field-row">

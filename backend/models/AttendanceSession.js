@@ -4,7 +4,6 @@ const attendanceSessionSchema = new mongoose.Schema({
   courseName: { type: String, required: true },
   group: { type: String, required: true },
   ta: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  sessionCode: { type: String, required: true },
   isActive: { type: Boolean, default: true }
 }, { timestamps: true });
 
@@ -28,16 +27,7 @@ export const getSessionById = (id) => {
   return AttendanceSession.findById(id);
 };
 
-// A code only works while its session is open
-export const getActiveSessionByCode = (code) => {
-  return AttendanceSession.findOne({ sessionCode: code, isActive: true });
-};
-
 export const closeSession = (id) => {
   // new: true sends back the session after the update
   return AttendanceSession.findByIdAndUpdate(id, { isActive: false }, { new: true });
-};
-
-export const getClosedSessions = (courseName, group) => {
-  return AttendanceSession.find({ courseName, group, isActive: false }).select('_id');
 };

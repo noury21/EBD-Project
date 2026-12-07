@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { markPresent, getMyAttendance } from '../attendanceApi';
+import { getMyAttendance } from '../attendanceApi';
+import { courseLabel, sessionLabel } from './campus/courses';
 
+// Students only see their attendance: their TA records it for each session
 export default function StudentAttendance() {
-  const [sessionCode, setSessionCode] = useState('');
   const [data, setData] = useState({ records: [], summary: [] });
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  // The course whose sessions are listed
+  const [course, setCourse] = useState('');
 
   // Once, when the page opens: load my attendance
   useEffect(() => {
@@ -15,24 +17,6 @@ export default function StudentAttendance() {
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
-
-  async function handleMark(e) {
-    // Stop the browser from reloading the page
-    e.preventDefault();
-    setError('');
-    setMessage('');
-
-    try {
-      // No student id: the back end uses the logged-in user
-      const result = await markPresent(sessionCode);
-      setMessage(`You are marked present in ${result.courseName} (group ${result.group}).`);
-      setSessionCode('');
-      // Load my attendance again so the new record shows
-      setData(await getMyAttendance());
-    } catch (err) {
-      setError(err.message);
-    }
-  }
 
   if (loading) return <main className="page page-wide"><p className="loading">Loading attendance…</p></main>;
 
@@ -51,92 +35,85 @@ export default function StudentAttendance() {
     </tr>
   ));
 
-  // One row per attendance record
-  const recordRows = data.records.map((r) => (
-    <tr key={r._id}>
-      <td>{r.session.courseName}</td>
-      <td>{r.session.group}</td>
-      <td>
-        <span className={`badge ${r.status === 'Present' ? 'badge-success' : 'badge-danger'}`}>{r.status}</span>
-      </td>
-      <td>{new Date(r.createdAt).toLocaleString()}</td>
-    </tr>
-  ));
+  // The chosen course's sessions, oldest first and numbered, like the portal
+  const courses = [...new Set(data.records.map((r) => r.session.courseName))].sort();
+  const sessions = data.records
+    .filter((r) => r.session.courseName === course)
+    .sort((a, b) => new Date(a.session.createdAt) - new Date(b.session.createdAt));
 
   return (
     <main className="page page-wide">
       <div className="page-header">
         <div>
           <h1>Attendance</h1>
-          <p className="subtitle">Check in to your session and follow your attendance in each course.</p>
+          <p className="subtitle">Your attendance in each course, as your TA recorded it.</p>
         </div>
       </div>
 
-      <div className="split">
-        <form className="card auth-form" onSubmit={handleMark}>
-          <h2 className="card-title">Mark yourself present</h2>
+      {error && <p className="error" role="alert">{error}</p>}
 
-          <div className="field">
-            <label htmlFor="session-code">Session code</label>
-            <input
-              id="session-code"
-              className="code"
-              value={sessionCode}
-              onChange={(e) => setSessionCode(e.target.value)}
-              maxLength={6}
-              placeholder="ABC123"
-              autoComplete="off"
-              required
-            />
-            <span className="hint">Your TA shows this code at the start of the session.</span>
+      <h2 className="section-title">My attendance by course</h2>
+      {data.summary.length === 0 ? (
+        <div className="empty">No attendance recorded yet.</div>
+      ) : (
+        <div className="table-wrap">
+          <table className="grades">
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Group</th>
+                <th>Attended</th>
+                <th>Missed</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>{summaryRows}</tbody>
+          </table>
+        </div>
+      )}
+
+      {courses.length > 0 && (
+        <>
+          <h2 className="section-title">Detailed course attendance</h2>
+          <div className="filters">
+            <select value={course} onChange={(e) => setCourse(e.target.value)} aria-label="Course">
+              <option value="">[Choose Course]</option>
+              {courses.map((c) => <option key={c} value={c}>{courseLabel(c)}</option>)}
+            </select>
           </div>
 
-          {message && <p className="alert alert-success" role="status">{message}</p>}
-          {error && <p className="error" role="alert">{error}</p>}
-          <button type="submit" className="btn-primary">Mark present</button>
-        </form>
-
-        <div>
-          <h2 className="section-title">My attendance by course</h2>
-          {data.summary.length === 0 ? (
-            <div className="empty">No attendance yet.</div>
-          ) : (
+          {course && (
             <div className="table-wrap">
               <table className="grades">
                 <thead>
                   <tr>
-                    <th>Course</th>
-                    <th>Group</th>
-                    <th>Attended</th>
-                    <th>Missed</th>
-                    <th>Status</th>
+                    <th>#</th>
+                    <th>Attendance</th>
+                    <th>Session</th>
                   </tr>
                 </thead>
-                <tbody>{summaryRows}</tbody>
+                <tbody>
+                  {sessions.map((r, i) => (
+                    <tr key={r._id}>
+                      <td className="muted">{i + 1}</td>
+                      <td>
+                        <span className={`badge ${r.status === 'Present' ? 'badge-success' : 'badge-danger'}`}>
+                          {r.status === 'Present' ? 'Attended' : 'Absent'}
+                        </span>
+                      </td>
+                      <td>{sessionLabel(r.session)}</td>
+                    </tr>
+                  ))}
+                </tbody>
               </table>
             </div>
           )}
-        </div>
-      </div>
-
-      {data.records.length > 0 && (
-        <>
-          <h2 className="section-title">My records</h2>
-          <div className="table-wrap">
-            <table className="grades">
-              <thead>
-                <tr>
-                  <th>Course</th>
-                  <th>Group</th>
-                  <th>Status</th>
-                  <th>Time</th>
-                </tr>
-              </thead>
-              <tbody>{recordRows}</tbody>
-            </table>
-          </div>
         </>
       )}
+
+      <p className="muted small page-note">
+        Please contact your TA if a session is wrong. Missing 3 or more sessions of a course shows a warning.
+      </p>
     </main>
   );
 }

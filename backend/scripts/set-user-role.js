@@ -7,12 +7,12 @@ const email = emailArg?.trim().toLowerCase();
 const role = roleArg?.trim().toLowerCase();
 
 if (!email || !role) {
-  console.error('Usage: npm run set-role -- <email> <student|ta|lecturer>');
+  console.error('Usage: npm run set-role -- <email> <student|ta|lecturer|admin>');
   process.exit(1);
 }
 
-if (!['student', 'ta', 'lecturer'].includes(role)) {
-  console.error('Role must be student, ta, or lecturer');
+if (!['student', 'ta', 'lecturer', 'admin'].includes(role)) {
+  console.error('Role must be student, ta, lecturer, or admin');
   process.exit(1);
 }
 

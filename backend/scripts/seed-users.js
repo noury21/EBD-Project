@@ -15,6 +15,7 @@ const TEST_USERS = [
   { name: 'Student Four', email: 'student4@test.giu.edu', role: 'student' },
   { name: 'Student Five', email: 'student5@test.giu.edu', role: 'student' },
   { name: 'Student Six', email: 'student6@test.giu.edu', role: 'student' },
+  { name: 'Test Admin', email: 'admin1@test.giu.edu', role: 'admin' },
 ];
 
 // Where the new passwords are saved (ignored by git, see .gitignore)

@@ -2,7 +2,8 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcrypt';
 import User from '../models/User.js';
 
-export const ROLES = ['student', 'ta', 'lecturer'];
+// admin: university administration staff (food court, finance, course offerings)
+export const ROLES = ['student', 'ta', 'lecturer', 'admin'];
 
 // Letters and numbers that are hard to mix up (no 0/O, 1/l/I)
 const PASSWORD_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';

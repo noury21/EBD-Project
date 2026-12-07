@@ -6,6 +6,7 @@ import {
   addGrade,
   updateGrade,
   removeGrade,
+  GRADE_TYPES,
 } from '../models/Grade.js';
 
 // A grade must be between 0 and its maximum
@@ -39,14 +40,24 @@ export const handleGetStudents = async (req, res) => {
 };
 
 // POST /api/grades   (lecturers only)
-// body: { student, courseName, semester, gradeValue, maxGrade }
+// body: { student, courseName, semester, type, title, gradeValue, maxGrade }
 export const handleCreate = async (req, res) => {
   try {
-    const { student, courseName, semester, gradeValue, maxGrade } = req.body;
+    const { student, courseName, semester, type, gradeValue, maxGrade } = req.body;
+    const title = typeof req.body.title === 'string' ? req.body.title.trim() : '';
     const max = maxGrade ?? 100;
 
-    if (!student || !courseName || !semester || gradeValue === undefined) {
-      return res.status(400).json({ message: 'Student, course, semester and grade are required' });
+    if (!student || !courseName || !semester || !type || gradeValue === undefined) {
+      return res.status(400).json({ message: 'Student, course, semester, type and grade are required' });
+    }
+    if (!GRADE_TYPES.includes(type)) {
+      return res.status(400).json({ message: `Type must be one of: ${GRADE_TYPES.join(', ')}` });
+    }
+    if (title.length > 60) {
+      return res.status(400).json({ message: 'The title can be at most 60 characters' });
+    }
+    if (typeof max !== 'number' || max < 1) {
+      return res.status(400).json({ message: 'The maximum grade must be at least 1' });
     }
     if (!isValidGrade(gradeValue, max)) {
       return res.status(400).json({ message: `Grade must be between 0 and ${max}` });
@@ -64,6 +75,8 @@ export const handleCreate = async (req, res) => {
       lecturer: req.user._id,
       courseName,
       semester,
+      type,
+      title,
       gradeValue,
       maxGrade: max,
     });

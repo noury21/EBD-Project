@@ -15,8 +15,13 @@ export default Attendance;
 
 // The functions below are the only code that touches the attendance collection.
 
-export const addAttendance = (data) => {
-  return Attendance.create(data);
+// The TA records a student as Present or Absent; recording again changes the status
+export const setAttendance = (session, student, status) => {
+  return Attendance.findOneAndUpdate(
+    { session, student },
+    { status },
+    { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+  ).populate('student', 'name email');
 };
 
 export const getAttendanceBySession = (sessionId) => {

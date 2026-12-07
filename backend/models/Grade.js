@@ -1,10 +1,15 @@
 import mongoose from 'mongoose';
 
+// What a grade is for. Grades added before types existed have none.
+export const GRADE_TYPES = ['Quiz', 'Assignment', 'Project', 'Lab test', 'Midterm', 'Final'];
+
 const gradeSchema = new mongoose.Schema({
   student: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  lecturer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  lecturer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }, // the lecturer who graded
   courseName: { type: String, required: true },
   semester: { type: String, required: true },
+  type: { type: String, enum: GRADE_TYPES },
+  title: { type: String, trim: true, maxlength: 60, default: '' }, // for example Quiz 2
   gradeValue: { type: Number, required: true },
   maxGrade: { type: Number, default: 100 }
 }, { timestamps: true });

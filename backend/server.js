@@ -7,6 +7,7 @@ import gradeRoutes from './routes/gradeRoutes.js';
 import listingRoutes from './routes/listingRoutes.js';
 import academicRequestRoutes from './routes/academicRequestRoutes.js';
 import attendanceRoutes from './routes/attendanceRoutes.js';
+import { campusRoutes } from './routes/campus/index.js';
 
 const app = express();
 
@@ -31,6 +32,13 @@ app.use('/api/academic-requests', academicRequestRoutes);
 
 // Use case 3: mark and show attendance
 app.use('/api/attendance', attendanceRoutes);
+
+// Full-product campus services: schedules, food court, exam seats, assessments,
+// remarking, evaluations, finance, summer/language courses, thesis and
+// internships, events, carpooling
+for (const [path, routes] of Object.entries(campusRoutes)) {
+  app.use(path, routes);
+}
 
 // Stop at once if a setting is missing, instead of failing later on the first login
 const missing = ['MONGODB_URI', 'JWT_SECRET'].filter((name) => !process.env[name]);

@@ -30,11 +30,16 @@ export function getSessionRecords(id) {
   return send(`/sessions/${id}/records`);
 }
 
-// Students
-export function markPresent(sessionCode) {
-  return send('/mark', { method: 'POST', body: JSON.stringify({ sessionCode }) });
+export function getStudents() {
+  return send('/students');
 }
 
+// status: "Present" or "Absent"
+export function recordAttendance(sessionId, student, status) {
+  return send(`/sessions/${sessionId}/records`, { method: 'PUT', body: JSON.stringify({ student, status }) });
+}
+
+// Students
 export function getMyAttendance() {
   return send('/my');
 }

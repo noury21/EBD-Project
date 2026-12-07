@@ -9,7 +9,8 @@
     "dev": "node --watch server.js",
     "set-role": "node scripts/set-user-role.js",
     "create-user": "node scripts/create-user.js",
-    "seed-users": "node scripts/seed-users.js"
+    "seed-users": "node scripts/seed-users.js",
+    "seed-campus": "node scripts/seed-campus.js"
   },
   "keywords": [],
   "author": "",
