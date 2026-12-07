@@ -52,12 +52,15 @@ export default function Home() {
           <span className="hero-tag">🇩🇪 German International University</span>
           <h1>Welcome to <span className="gold">GIU</span> App</h1>
           <p>Academic and campus services for GIU students and staff, all in one place.</p>
-          <Link to="/login" className="btn">Log in with your university account</Link>
+          <div className="hero-actions">
+            <Link to="/login" className="btn">Log in</Link>
+            <Link to="/register" className="btn">Register as a student</Link>
+          </div>
         </section>
 
         <div className="tiles home-tiles">
           <div className="tile"><span className="tile-icon">📊</span><h3>Grades</h3><p>Follow your results each semester.</p></div>
-          <div className="tile"><span className="tile-icon">✅</span><h3>Attendance</h3><p>Check in to sessions with a code.</p></div>
+          <div className="tile"><span className="tile-icon">✅</span><h3>Attendance</h3><p>See your attendance in each course.</p></div>
           <div className="tile"><span className="tile-icon">📝</span><h3>Exam Requests</h3><p>Ask for an excuse or a make-up exam.</p></div>
           <div className="tile"><span className="tile-icon">🛒</span><h3>Marketplace</h3><p>Buy and sell with fellow students.</p></div>
         </div>

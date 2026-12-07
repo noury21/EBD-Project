@@ -19,7 +19,7 @@ app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
 
-// Use case 1: login (accounts are issued, not self-registered)
+// Use case 1: registration (students) and login
 app.use('/api/auth', authRoutes);
 
 // Use case 2: enter and check grades

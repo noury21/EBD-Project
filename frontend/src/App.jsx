@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Header from './components/Header';
 import Home from './pages/Home';
 import Login from './pages/Login';
+import Register from './pages/Register';
 import './App.css';
 import Grades from './pages/Grades';
 import AddGrade from './pages/AddGrade';
@@ -47,6 +48,7 @@ export default function App() {
       <Route path="/marketplace" element={<Marketplace />} />
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
                 <Route path="/grades" element={<ProtectedRoute roles={['student', 'lecturer']}><Grades /></ProtectedRoute>} />
         <Route path="/grades/add" element={<ProtectedRoute roles={['lecturer']}><AddGrade /></ProtectedRoute>} />
         <Route

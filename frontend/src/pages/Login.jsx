@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { API_URL } from '../api';
 
 export default function Login() {
@@ -39,7 +39,7 @@ export default function Login() {
         <div className="auth-heading">
           <span className="brand-mark" aria-hidden="true">G</span>
           <h1>Log in</h1>
-          <p className="muted">Use the account the university gave you.</p>
+          <p className="muted">Welcome back to GIU App.</p>
         </div>
 
         <div className="field">
@@ -70,7 +70,7 @@ export default function Login() {
         <button type="submit" className="btn-primary btn-block">Log in</button>
 
         <p className="auth-note">
-          Accounts are issued by the university. Ask your administrator if you do not have one.
+          No account yet? <Link to="/register">Register as a student</Link>. TA and lecturer accounts are created by the university.
         </p>
       </form>
     </main>

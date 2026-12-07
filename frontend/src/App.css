@@ -321,6 +321,8 @@ input.code { padding: 10px 12px; font-size: 1.15rem; border-style: solid; border
 .hero p { max-width: 520px; margin: 0 auto 28px; color: rgba(255, 255, 255, 0.82); font-size: 1.05rem; }
 .hero .btn { color: var(--ink); background: var(--gold); border-color: var(--ink); box-shadow: 4px 4px 0 var(--brand); padding: 12px 26px; }
 .hero .btn:hover { box-shadow: 6px 6px 0 var(--brand); }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.hero .hero-actions .btn + .btn { background: #fff; }
 .hero-tag {
   display: inline-block;
   margin-bottom: 16px;

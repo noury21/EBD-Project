@@ -73,7 +73,10 @@ export default function Header() {
               <button className="btn-sm" onClick={handleLogout}>Log out</button>
             </>
           ) : (
-            <Link to="/login" className="btn btn-primary btn-sm">Log in</Link>
+            <>
+              <Link to="/login" className="btn btn-primary btn-sm">Log in</Link>
+              <Link to="/register">Register</Link>
+            </>
           )}
         </nav>
       </div>
