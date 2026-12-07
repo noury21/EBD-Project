@@ -32,8 +32,22 @@ app.use('/api/academic-requests', academicRequestRoutes);
 // Use case 3: mark and show attendance
 app.use('/api/attendance', attendanceRoutes);
 
-if (process.env.MONGODB_URI) {
-  connectDB();
+// Stop at once if a setting is missing, instead of failing later on the first login
+const missing = ['MONGODB_URI', 'JWT_SECRET'].filter((name) => !process.env[name]);
+if (missing.length > 0) {
+  console.error(`Missing in backend/.env: ${missing.join(', ')}. Copy backend/.env.example and fill it in.`);
+  process.exit(1);
+}
+
+// Start taking requests only once the database is connected
+try {
+  await connectDB();
+} catch (err) {
+  console.error('Could not connect to MongoDB:', err.message);
+  if (err.message.includes('querySrv')) {
+    console.error('Your network could not look up the Atlas address. Try another network, or set your DNS to 1.1.1.1 or 8.8.8.8.');
+  }
+  process.exit(1);
 }
 
 const port = process.env.PORT || 3000;
