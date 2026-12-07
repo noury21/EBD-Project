@@ -37,7 +37,7 @@ GIU App is a university services web application for students and staff (TAs and
 - Students and staff can reserve food court tables and manage or cancel their reservations.
 - Additional university services: exam-seat assignment, online assessments, remarking requests, course evaluations, course-work grades, summer and language course registration, thesis and internship services, and event registration. Food court ordering and carpooling are open to everyone and are linked from the top menu.
 
-The schedules, food court ordering and the additional services above are built as extra campus services, beyond the five course use cases (see 3.4). Food court table reservations, bus and trip reservations, staff review of exam requests, marketplace purchase requests, transcripts and course assignment are not built.
+The schedules, food court ordering and the additional services above are built as extra campus services, beyond the five course use cases (see 3.4). Food court table reservations, bus and trip reservations, staff review of exam requests, marketplace purchase requests, and transcripts are not built.
 
 ### 3.2 The use cases we will build
 
@@ -45,11 +45,11 @@ The schedules, food court ordering and the additional services above are built a
 |---|---|---|---|---|
 | 1 | Login | Logs in with the email and password the university gave them, and logs out. Accounts are created by the university, not by self-registration (agreed with our TA). | Their home page, with their name and role-based links in the header | A User with a name, email, role (student, TA or lecturer) and the password hashed |
 | 2 | Enter and check grades | A lecturer adds a grade for a student in one of the courses they are assigned to (a quiz, assignment, project, lab test, midterm or final), edits it, or deletes it. A student opens their grades, sees each course's grades by type, and picks a previous semester to see its grades. | Lecturers see the grades they entered. Students see only their own grades and results. | A Grade document linked to the student, course, and the lecturer who entered it. |
-| 3 | Mark and show attendance | A teaching assistant opens an attendance session for a course and tutorial group, picks each student from a list and records them as attended or absent, then closes the session. | Teaching assistants see session details and attendance records. Students see their attendance by course and any absence warning. | An AttendanceSession document and Attendance documents linking each student to the relevant session. |
+| 3 | Mark and show attendance | A teaching assistant opens an attendance session for one of the courses and tutorial groups they are assigned to, picks each student from a list and records them as attended or absent, then closes the session. | Teaching assistants see session details and attendance records. Students see their attendance by course and any absence warning. | An AttendanceSession document and Attendance documents linking each student to the relevant session. |
 | 4 | Submit an exam excuse and make-up registration request | A student submits an excuse for a midterm or final exam, provides the reason and supporting-document link, and indicates whether they request make-up registration. The student can edit or withdraw a request while it is pending. | The student sees confirmation, their submitted requests, and each request's current status. Staff review/approval is outside this course use case. | An AcademicRequest document linked to the student, including exam details, reason, attachment link, make-up request, and status. |
 | 5 | Sell items on the marketplace | A student creates a listing, edits their own listing, marks it as sold, or deletes it. Other students browse available listings. Purchase requests are part of the full product but are not built in this course. | Students see available listings and a “My listings” view showing their own listings and their status. | A Listing document linked to the seller, including item details, price, condition, contact information, and availability status. |
 
-Each lecturer is assigned the courses they teach, and can only add grades in those courses (the server refuses any other course). A teaching assistant can open a session for any course. Each of them sees and changes only the grades or sessions they created.
+Each lecturer is assigned the courses they teach, and can only add grades in those courses (the server refuses any other course). Each teaching assistant is assigned the courses and tutorial groups they teach, and can only open sessions for those. Each of them sees and changes only the grades or sessions they created.
 
 ### 3.3 Who can use what
 
@@ -58,7 +58,7 @@ Each lecturer is assigned the courses they teach, and can only add grades in tho
 | Log in, home page, log out | ✓ | ✓ | ✓ |
 | Grades | Their own grades, by course and type, for this or a previous semester | | The grades they entered (edit, delete) |
 | Add a grade | | | ✓ |
-| Attendance | See their attendance by course, session by session, and warnings | Open and close sessions, record each student as attended or absent | |
+| Attendance | See their attendance by course, session by session, and warnings | Open and close sessions in their assigned courses and groups, record each student as attended or absent | |
 | Exam Requests | ✓ | | |
 | Marketplace | ✓ | | |
 
@@ -103,7 +103,8 @@ const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   password: { type: String, required: true }, // stored hashed with bcrypt, never as plain text
   role: { type: String, enum: ['student', 'ta', 'lecturer'], default: 'student' },
-  // The courses (and groups) a lecturer teaches: a lecturer can only grade these courses
+  // The courses (and groups) a lecturer or TA teaches: lecturers grade only these,
+  // TAs take attendance only in these
   assignments: [{ courseName: { type: String, required: true }, group: { type: String, required: true } }],
 }, { timestamps: true });
 ```
@@ -184,7 +185,8 @@ Every route except login needs the header `Authorization: Bearer <token>`, using
 | POST | `/api/grades` | Lecturer | Add a grade: student, course, semester, type, optional title, grade and maximum |
 | PUT | `/api/grades/:id` | Lecturer | Edit a grade they entered |
 | DELETE | `/api/grades/:id` | Lecturer | Delete a grade they entered |
-| POST | `/api/attendance/sessions` | TA | Open a session for `{ courseName, group }` |
+| GET | `/api/attendance/my-courses` | TA | The courses and groups they are assigned to, as `[{ courseName, group }]` |
+| POST | `/api/attendance/sessions` | TA | Open a session for `{ courseName, group }`; refused (403) unless they are assigned to it |
 | GET | `/api/attendance/sessions` | TA | The sessions they opened |
 | PUT | `/api/attendance/sessions/:id/close` | TA | Close a session |
 | GET | `/api/attendance/sessions/:id/records` | TA | Who attended a session |
@@ -253,7 +255,7 @@ The API runs on http://localhost:3000.
 
 There is no registration page, so `npm run seed-users` creates the test accounts you log in with:
 2 lecturers, 2 teaching assistants, and 6 students. It prints each email and password and saves them
-to `backend/test-users.credentials.txt`. Running it again skips accounts that already exist, and it deletes any old admin account (what it created moves to `lecturer1`). It also assigns courses to the two test lecturers if they have none: `lecturer1` teaches all 7 5-BI courses, `lecturer2` teaches FinTech, Operation Management and AI in Business.
+to `backend/test-users.credentials.txt`. Running it again skips accounts that already exist, and it deletes any old admin account (what it created moves to `lecturer1`). It also assigns courses to the test lecturers and TAs that have none: `lecturer1` teaches all 7 5-BI courses, `lecturer2` teaches FinTech, Operation Management and AI in Business, `ta1` teaches groups T1 and T2 of Database, Auditing Analytics, AI in Business and Electronic Business Development, and `ta2` teaches groups T3 and T4 of FinTech, Operation Management and Research Methodology.
 
 `npm run seed-campus` adds the 5-BI timetable (by GIU period), a final exam for each 5-BI course, a sample menu for each food court store (and removes menu items of stores that are not on campus), an assessment, random grades for every student in the 5-BI courses (full results with the final for the two previous semesters, and this semester's course work so far), summer and language courses, and events. It only fills collections that are empty. It also deletes the assignments and uploaded files left from the old course-work upload feature, and old financial requests.
 
@@ -262,7 +264,7 @@ It prints the new account's password.
 
 To change the role of an existing account: `npm run set-role -- <email> <student|ta|lecturer>`.
 
-To let a lecturer grade a course: `npm run assign-course -- <email> "<course>" [group]` (the group is `All` unless given, for example `T3`). Add `--remove` to take it away.
+To let a lecturer grade a course, or a TA take attendance in it: `npm run assign-course -- <email> "<course>" [group]` (the group is `All` unless given, for example `T3`). Add `--remove` to take it away.
 
 | Variable in `.env` | What it is |
 |---|---|

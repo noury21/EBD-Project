@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  getMyCourses,
   getMySessions,
   openSession,
   closeSession,
@@ -7,10 +8,12 @@ import {
   getStudents,
   recordAttendance,
 } from '../attendanceApi';
-import { COURSES, COURSES_BY_CODE, TUTORIAL_GROUPS, courseLabel, sessionLabel } from './campus/courses';
+import { COURSES, COURSES_BY_CODE, COURSE_CODES, TUTORIAL_GROUPS, courseLabel, sessionLabel } from './campus/courses';
 
 export default function TaAttendance() {
   const [sessions, setSessions] = useState([]);
+  // The courses and groups assigned to me: [{ courseName, group }] (null while loading)
+  const [assignments, setAssignments] = useState(null);
   // One piece of state per input
   const [courseName, setCourseName] = useState('');
   const [group, setGroup] = useState('');
@@ -34,6 +37,9 @@ export default function TaAttendance() {
       .finally(() => setLoading(false));
     getStudents()
       .then((data) => setStudents(data))
+      .catch((err) => setError(err.message));
+    getMyCourses()
+      .then((data) => setAssignments(data))
       .catch((err) => setError(err.message));
   }, []);
 
@@ -99,6 +105,13 @@ export default function TaAttendance() {
 
   if (loading) return <main className="page page-wide"><p className="loading">Loading sessions…</p></main>;
 
+  // My assigned courses in code order, and the groups I teach in the chosen one
+  // ('All' means every tutorial group)
+  const myCourses = [...new Set((assignments ?? []).map((a) => a.courseName))]
+    .sort((a, b) => (COURSE_CODES[a] ?? `~${a}`).localeCompare(COURSE_CODES[b] ?? `~${b}`));
+  const assigned = (assignments ?? []).filter((a) => a.courseName === courseName).map((a) => a.group);
+  const myGroups = assigned.includes('All') ? TUTORIAL_GROUPS : TUTORIAL_GROUPS.filter((g) => assigned.includes(g));
+
   // Only the chosen course's sessions, oldest first and numbered, like the portal
   const shownSessions = sessions
     .filter((s) => !shownCourse || s.courseName === shownCourse)
@@ -140,17 +153,25 @@ export default function TaAttendance() {
 
           <div className="field">
             <label htmlFor="session-course">Course</label>
-            <select id="session-course" value={courseName} onChange={(e) => setCourseName(e.target.value)} required>
+            <select
+              id="session-course"
+              value={courseName}
+              onChange={(e) => { setCourseName(e.target.value); setGroup(''); }}
+              required
+            >
               <option value="">[Choose Course]</option>
-              {COURSES_BY_CODE.map((c) => <option key={c} value={c}>{courseLabel(c)}</option>)}
+              {myCourses.map((c) => <option key={c} value={c}>{courseLabel(c)}</option>)}
             </select>
+            {assignments && myCourses.length === 0 && (
+              <span className="hint">You are not assigned to any course yet, so you cannot open sessions. Ask your team to assign them with npm run assign-course.</span>
+            )}
           </div>
 
           <div className="field">
             <label htmlFor="session-group">Group</label>
-            <select id="session-group" value={group} onChange={(e) => setGroup(e.target.value)} required>
-              <option value="">Choose a tutorial group</option>
-              {TUTORIAL_GROUPS.map((g) => <option key={g}>{g}</option>)}
+            <select id="session-group" value={group} onChange={(e) => setGroup(e.target.value)} required disabled={!courseName}>
+              <option value="">{courseName ? 'Choose a tutorial group' : 'Choose a course first'}</option>
+              {myGroups.map((g) => <option key={g}>{g}</option>)}
             </select>
           </div>
 
@@ -169,7 +190,7 @@ export default function TaAttendance() {
             </div>
           )}
           {sessions.length === 0 ? (
-            <div className="empty">No sessions yet. Open one to get a code.</div>
+            <div className="empty">No sessions yet. Open one for one of your courses.</div>
           ) : shownSessions.length === 0 ? (
             <div className="empty">No sessions for this course yet.</div>
           ) : (

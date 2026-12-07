@@ -8,17 +8,20 @@ import { CourseOffering } from '../models/campus/CourseOffering.js';
 import { Event } from '../models/campus/Event.js';
 
 // The courses each test lecturer teaches (to all groups). A lecturer can only grade these.
+// A TA teaches some tutorial groups of a course, and only takes attendance in those.
 const ALL = 'All';
 const LECTURER_ONE_COURSES = ['Research Methodology', 'Auditing Analytics', 'Electronic Business Development', 'FinTech', 'Operation Management', 'AI in Business', 'Database'];
 const LECTURER_TWO_COURSES = ['FinTech', 'Operation Management', 'AI in Business'];
-const teaches = (courses) => courses.map((courseName) => ({ courseName, group: ALL }));
+const TA_ONE_COURSES = ['Database', 'Auditing Analytics', 'AI in Business', 'Electronic Business Development'];
+const TA_TWO_COURSES = ['FinTech', 'Operation Management', 'Research Methodology'];
+const teaches = (courses, groups = [ALL]) => courses.flatMap((courseName) => groups.map((group) => ({ courseName, group })));
 
 // Test accounts for development. Running the script again skips emails that already exist.
 const TEST_USERS = [
   { name: 'Dr. Test Lecturer', email: 'lecturer1@test.giu.edu', role: 'lecturer', assignments: teaches(LECTURER_ONE_COURSES) },
   { name: 'Dr. Second Lecturer', email: 'lecturer2@test.giu.edu', role: 'lecturer', assignments: teaches(LECTURER_TWO_COURSES) },
-  { name: 'Test TA One', email: 'ta1@test.giu.edu', role: 'ta' },
-  { name: 'Test TA Two', email: 'ta2@test.giu.edu', role: 'ta' },
+  { name: 'Test TA One', email: 'ta1@test.giu.edu', role: 'ta', assignments: teaches(TA_ONE_COURSES, ['T1', 'T2']) },
+  { name: 'Test TA Two', email: 'ta2@test.giu.edu', role: 'ta', assignments: teaches(TA_TWO_COURSES, ['T3', 'T4']) },
   { name: 'Student One', email: 'student1@test.giu.edu', role: 'student' },
   { name: 'Student Two', email: 'student2@test.giu.edu', role: 'student' },
   { name: 'Student Three', email: 'student3@test.giu.edu', role: 'student' },
@@ -45,13 +48,13 @@ try {
       created.push({ ...user, password });
     } else {
       console.log(`Skipped ${user.email}: already exists (password unchanged)`);
-      // An existing lecturer with no courses yet gets their test courses
+      // An existing lecturer or TA with no courses yet gets their test courses
       if (user.assignments) {
         const given = await User.updateOne(
           { email: user.email, $or: [{ assignments: { $exists: false } }, { assignments: { $size: 0 } }] },
           { $set: { assignments: user.assignments } }
         );
-        if (given.modifiedCount > 0) console.log(`  Assigned ${user.assignments.length} courses to ${user.email}`);
+        if (given.modifiedCount > 0) console.log(`  Assigned ${user.assignments.length} courses and groups to ${user.email}`);
       }
     }
   }

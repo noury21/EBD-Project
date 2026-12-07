@@ -24,10 +24,20 @@ export const handleOpenSession = async (req, res) => {
       return res.status(400).json({ message: 'Course and group are required' });
     }
 
+    // A TA only takes attendance in the courses (and groups) assigned to them
+    const course = String(courseName).trim();
+    const tutorial = String(group).trim();
+    const assigned = (req.user.assignments ?? []).some(
+      (a) => a.courseName === course && (a.group === 'All' || a.group === tutorial)
+    );
+    if (!assigned) {
+      return res.status(403).json({ message: 'You are not assigned to this course and group.' });
+    }
+
     // The TA is the logged-in user, never taken from the body
     const session = await createSession({
-      courseName: String(courseName).trim(),
-      group: String(group).trim(),
+      courseName: course,
+      group: tutorial,
       ta: req.user._id,
     });
 
@@ -35,6 +45,12 @@ export const handleOpenSession = async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+};
+
+// GET /api/attendance/my-courses   (TAs only)
+// The courses and groups assigned to this TA, e.g. [{ courseName: 'Database', group: 'T1' }]
+export const handleGetMyCourses = (req, res) => {
+  res.status(200).json(req.user.assignments ?? []);
 };
 
 // GET /api/attendance/sessions   (TAs only)

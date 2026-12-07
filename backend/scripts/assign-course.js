@@ -2,7 +2,8 @@ import 'dotenv/config';
 import mongoose from 'mongoose';
 import User from '../models/User.js';
 
-// Assigns a course (and group) to a lecturer, so they can grade it.
+// Assigns a course (and group) to a lecturer, so they can grade it, or to a TA,
+// so they can take attendance in it.
 //   npm run assign-course -- <email> "<course>" [group]
 // The group is All (every tutorial group) unless given, for example T3.
 // Add --remove at the end to take the course away again.
@@ -28,8 +29,8 @@ try {
   if (!user) {
     console.error(`No user with the email ${email}`);
     process.exitCode = 1;
-  } else if (user.role !== 'lecturer') {
-    console.error(`${email} is a ${user.role}; only lecturers are assigned courses to grade`);
+  } else if (!['lecturer', 'ta'].includes(user.role)) {
+    console.error(`${email} is a ${user.role}; only lecturers and TAs are assigned courses`);
     process.exitCode = 1;
   } else {
     const has = user.assignments.some((a) => a.courseName === courseName && a.group === group);

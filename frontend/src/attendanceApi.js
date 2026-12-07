@@ -14,6 +14,11 @@ async function send(path, options = {}) {
 }
 
 // Teaching assistants
+// The courses and groups assigned to me
+export function getMyCourses() {
+  return send('/my-courses');
+}
+
 export function openSession(session) {
   return send('/sessions', { method: 'POST', body: JSON.stringify(session) });
 }

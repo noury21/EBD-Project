@@ -2,6 +2,7 @@ import express from 'express';
 import { protect, allowRoles } from '../middleware/auth.js';
 import {
   handleOpenSession,
+  handleGetMyCourses,
   handleGetMySessions,
   handleCloseSession,
   handleGetSessionRecords,
@@ -16,6 +17,7 @@ const router = express.Router();
 router.use(protect);
 
 // Teaching assistants
+router.get('/my-courses', allowRoles('ta'), handleGetMyCourses);
 router.post('/sessions', allowRoles('ta'), handleOpenSession);
 router.get('/sessions', allowRoles('ta'), handleGetMySessions);
 router.put('/sessions/:id/close', allowRoles('ta'), handleCloseSession);
