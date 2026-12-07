@@ -180,14 +180,21 @@ const listingSchema = new mongoose.Schema({
 
 ### Back end
 
-```bash
-cd backend
-npm install
-cp .env.example .env    # then fill in MONGODB_URI and JWT_SECRET (see the table below)
-npm run seed-users      # creates the test accounts and prints their passwords
-npm run seed-campus     # adds sample data: grades, timetable, food court menus, ...
-npm start
-```
+1. Install the packages:
+   ```bash
+   cd backend
+   npm install
+   ```
+2. Create `backend/.env` (only the first time: this replaces an existing `.env`), then open it and fill in `MONGODB_URI` and `JWT_SECRET` (see the table below):
+   ```bash
+   cp .env.example .env
+   ```
+3. Create the test accounts (it prints their passwords) and the sample data (grades, timetable, food court menus, ...), then start the API:
+   ```bash
+   npm run seed-users
+   npm run seed-campus
+   npm start
+   ```
 
 The API runs on http://localhost:3000. When it is ready it prints `Connected to MongoDB Atlas successfully!` and `Server is running on http://localhost:3000`.
 
