@@ -171,7 +171,68 @@ const listingSchema = new mongoose.Schema({
 }, { timestamps: true });
 ```
 
-## 6. API
+## 6. Run it locally
+
+### Prerequisites
+
+- **Node.js 20.19 or newer** (Vite and Mongoose need it). Check with `node -v`.
+- **A MongoDB Atlas database.** In Atlas, under **Network Access**, add your IP address (or `0.0.0.0/0` while testing), or the server cannot connect.
+
+### Back end
+
+```bash
+cd backend
+npm install
+cp .env.example .env    # then fill in MONGODB_URI and JWT_SECRET (see the table below)
+npm run seed-users      # creates the test accounts and prints their passwords
+npm run seed-campus     # adds sample data: grades, timetable, food court menus, ...
+npm start
+```
+
+The API runs on http://localhost:3000. When it is ready it prints `Connected to MongoDB Atlas successfully!` and `Server is running on http://localhost:3000`.
+
+| Variable in `.env` | What it is |
+|---|---|
+| `MONGODB_URI` | The connection string of your MongoDB Atlas database, e.g. `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/giu-app` |
+| `JWT_SECRET` | Any long random text, used to sign login tokens |
+| `PORT` | The port the API listens on. Keep `3000`: the front end calls http://localhost:3000 |
+
+### Front end
+
+In a second terminal, while the back end is running:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The app runs on http://localhost:5173.
+
+### Log in
+
+There is no registration page: the university creates every account. `npm run seed-users` creates these test accounts, prints each email with its password, and saves them to `backend/test-users.credentials.txt` (not committed to git):
+
+| Role | Emails | What to try |
+|---|---|---|
+| Student | `student1@test.giu.edu` to `student6@test.giu.edu` | Grades (this and previous semesters), Attendance, Exam Requests, Marketplace |
+| Lecturer | `lecturer1@test.giu.edu` (all 7 courses), `lecturer2@test.giu.edu` (FinTech, Operation Management, AI in Business) | Add a grade, edit or delete it |
+| Teaching assistant | `ta1@test.giu.edu` (T1 and T2 of Database, Auditing Analytics, AI in Business, Electronic Business Development), `ta2@test.giu.edu` (T3 and T4 of FinTech, Operation Management, Research Methodology) | Open an attendance session, record each student, close it |
+
+Everyone can also use the Food court, Carpooling and the other campus services from the top menu and **Services**.
+
+### Good to know
+
+- Running `npm run seed-users` again skips accounts that already exist and keeps their passwords. It gives courses to test lecturers and TAs that have none, and deletes any old admin account (what it created moves to `lecturer1`).
+- `npm run seed-campus` only fills collections that are empty, so running it again changes nothing. It adds the 5-BI timetable (by GIU period), a final exam for each 5-BI course, a sample menu for each food court store, an assessment, random grades for every student in the 5-BI courses (full results for the two previous semesters, and this semester's course work so far), summer and language courses, and events. It also removes data left from removed features (course-work uploads, financial requests, menu items of stores that are not on campus).
+- Create one more account: `npm run create-user -- <email> <student|ta|lecturer> "<Full Name>"` (prints the password).
+- Change the role of an account: `npm run set-role -- <email> <student|ta|lecturer>`.
+- Let a lecturer grade a course, or a TA take attendance in it: `npm run assign-course -- <email> "<course>" [group]` (the group is `All` unless given, for example `T3`). Add `--remove` to take it away.
+- Newer npm versions may print `npm warn install-scripts` about `bcrypt` (back end) or `fsevents` (front end) during `npm install`. It can be ignored: both work without running those scripts.
+- `npm run dev` in `backend` restarts the API whenever a file changes.
+- If login says "Could not reach the server", check that the back end is running on port 3000.
+
+## 7. API
 
 Every route except login needs the header `Authorization: Bearer <token>`, using the token returned by login.
 
@@ -230,54 +291,3 @@ All need a login; the role rules are in 3.4 and are enforced in `backend/routes/
 | `/api/carpool` | `GET /`, `POST /`, `PATCH /:id/cancel`, `POST /:id/join`, `DELETE /:id/join` |
 
 Prices and food-order totals are always taken from the database, assessment answers are never sent to students before they submit, and double bookings (exam seats, carpool seats) are checked on the server. Exam seats are assigned by the server in name order (A1, A2, ...) when an exam is created; a student added later gets the next free seat.
-
-## 7. Run it locally
-
-### Prerequisites
-
-- Node.js 18 or newer
-- A MongoDB Atlas cluster. Add your IP address to its Network Access list, or the server cannot connect.
-
-
-
-### Back end
-
-```bash
-cd backend
-npm install
-# create backend/.env from backend/.env.example (see the table below)
-npm run seed-users
-npm run seed-campus   # sample data for the extra campus services
-npm start
-```
-
-The API runs on http://localhost:3000.
-
-There is no registration page, so `npm run seed-users` creates the test accounts you log in with:
-2 lecturers, 2 teaching assistants, and 6 students. It prints each email and password and saves them
-to `backend/test-users.credentials.txt`. Running it again skips accounts that already exist, and it deletes any old admin account (what it created moves to `lecturer1`). It also assigns courses to the test lecturers and TAs that have none: `lecturer1` teaches all 7 5-BI courses, `lecturer2` teaches FinTech, Operation Management and AI in Business, `ta1` teaches groups T1 and T2 of Database, Auditing Analytics, AI in Business and Electronic Business Development, and `ta2` teaches groups T3 and T4 of FinTech, Operation Management and Research Methodology.
-
-`npm run seed-campus` adds the 5-BI timetable (by GIU period), a final exam for each 5-BI course, a sample menu for each food court store (and removes menu items of stores that are not on campus), an assessment, random grades for every student in the 5-BI courses (full results with the final for the two previous semesters, and this semester's course work so far), summer and language courses, and events. It only fills collections that are empty. It also deletes the assignments and uploaded files left from the old course-work upload feature, and old financial requests.
-
-To create one more account: `npm run create-user -- <email> <student|ta|lecturer> "<Full Name>"`.
-It prints the new account's password.
-
-To change the role of an existing account: `npm run set-role -- <email> <student|ta|lecturer>`.
-
-To let a lecturer grade a course, or a TA take attendance in it: `npm run assign-course -- <email> "<course>" [group]` (the group is `All` unless given, for example `T3`). Add `--remove` to take it away.
-
-| Variable in `.env` | What it is |
-|---|---|
-| `MONGODB_URI` | The connection string of your MongoDB Atlas database |
-| `JWT_SECRET` | Any long random text, used to sign login tokens |
-| `PORT` | The port the API listens on (use `3000`, the front end calls http://localhost:3000) |
-
-### Front end
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-The app runs on http://localhost:5173. Log in with any account from `backend/test-users.credentials.txt`.
