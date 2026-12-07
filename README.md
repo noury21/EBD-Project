@@ -8,15 +8,15 @@
 
 | Name | Student ID | Tutorial group | GitHub username |
 |---|---|---|---|
-| Hassan wael | 16002058  | T3 | hassanalamir |
+| Hassan Wael | 16002058 | T3 | hassanalamir |
 | Fady Rober | 16001778 | T3 | fadyrober42-a11y |
 | Ali Osama | 16003128 | T3 | ali007soliman-pixel |
-| youssef essam | 16001942 | T3 | hamo888 |
-| Nour medhat | 16001233 | T1 | noury21 |
+| Youssef Essam | 16001942 | T3 | hamo888 |
+| Nour Medhat | 16001233 | T1 | noury21 |
 
 ## 2. The idea
 
-GIU App is a university services web application for students and staff (TA's and lecturers) at the German International University. It brings selected academic and campus services into one platform. Students can view their grades and attendance, submit examination requests, and use a marketplace to list and discover second-hand stationary. TA's can manage attendance for their assigned courses, while lecturers can enter grades for their assigned courses. The aim is to reduce reliance on scattered systems, paper forms, and informal messaging groups by providing role-based access to relevant university services.
+GIU App is a university services web application for students and staff (TAs and lecturers) at the German International University. It brings selected academic and campus services into one platform. Students can view their grades and attendance, submit examination requests, and use a marketplace to list and discover second-hand stationery. TAs can manage attendance for their assigned courses, while lecturers can enter grades for their assigned courses. The aim is to reduce reliance on scattered systems, paper forms, and informal messaging groups by providing role-based access to relevant university services.
 
 ## 3. Features
 
@@ -42,10 +42,25 @@ GIU App is a university services web application for students and staff (TA's an
 | # | Use case | What the user does | What they see | What is stored |
 |---|---|---|---|---|
 | 1 | Login | Logs in with the email and password the university gave them, and logs out. Accounts are created by the university, not by self-registration (agreed with our TA). | Their home page, with their name and role-based links in the header | A User with a name, email, role (student, TA or lecturer) and the password hashed |
-| 2 | Enter and check grades | A lecturer adds a grade for a student in an assigned course, edits it, or deletes it. A student opens their grades and views results by course and semester. | Lecturers see the grades they are authorized to manage. Students see only their own grades and results. | A Grade document linked to the student, course, and lecturer who entered it. |
-| 3 | Mark and show attendance | A teaching assistant opens an attendance session for an assigned course and group, then closes it. A student enters the session code to mark themselves present. | Teaching assistants see session details and attendance records. Students see their attendance by course and any absence warning. | An AttendanceSession document and Attendance documents linking each student to the relevant session. |
+| 2 | Enter and check grades | A lecturer adds a grade for a student in a course, edits it, or deletes it. A student opens their grades and views results by course and semester. | Lecturers see the grades they entered. Students see only their own grades and results. | A Grade document linked to the student, course, and lecturer who entered it. |
+| 3 | Mark and show attendance | A teaching assistant opens an attendance session for a course and group, then closes it. A student enters the session code to mark themselves present. | Teaching assistants see session details and attendance records. Students see their attendance by course and any absence warning. | An AttendanceSession document and Attendance documents linking each student to the relevant session. |
 | 4 | Submit an exam excuse and make-up registration request | A student submits an excuse for a midterm or final exam, provides the reason and supporting-document link, and indicates whether they request make-up registration. The student can edit or withdraw a request while it is pending. | The student sees confirmation, their submitted requests, and each request's current status. Staff review/approval is outside this course use case. | An AcademicRequest document linked to the student, including exam details, reason, attachment link, make-up request, and status. |
 | 5 | Sell items on the marketplace | A student creates a listing, edits their own listing, marks it as sold, or deletes it. Other students browse available listings. Purchase requests are part of the full product but are not built in this course. | Students see available listings and a “My listings” view showing their own listings and their status. | A Listing document linked to the seller, including item details, price, condition, contact information, and availability status. |
+
+Assigning courses to lecturers and teaching assistants is part of the full product. In the course implementation, a lecturer can grade any student and a teaching assistant can open a session for any course, and each of them sees and changes only the grades or sessions they created.
+
+### 3.3 Who can use what
+
+| Page | Student | Teaching assistant | Lecturer |
+|---|---|---|---|
+| Log in, home page, log out | ✓ | ✓ | ✓ |
+| Grades | Their own grades | Shown, but empty (TAs have no grades) | The grades they entered (edit, delete) |
+| Add a grade | | | ✓ |
+| Attendance | Mark present, see their attendance and warnings | Open and close sessions, see who attended | |
+| Exam Requests | ✓ | | |
+| Marketplace | ✓ | | |
+
+The back end checks the role on every request, so hiding a link is not the only protection.
 
 ## 4. Who owns what
 
@@ -53,7 +68,7 @@ GIU App is a university services web application for students and staff (TA's an
 |---|---|
 | Nour Medhat | 1. Login |
 | Hassan Wael | 2. Enter and check grades |
-| Ali Ossama | 3. Mark and show attendance |
+| Ali Osama | 3. Mark and show attendance |
 | Fady Rober | 4. Submit an exam excuse and make-up registration request |
 | Youssef Essam | 5. Sell items on the marketplace |
 
@@ -131,7 +146,51 @@ const listingSchema = new mongoose.Schema({
 }, { timestamps: true });
 ```
 
-## 6. Run it locally
+## 6. API
+
+Every route except login needs the header `Authorization: Bearer <token>`, using the token returned by login.
+
+| Method | Path | Who | What it does |
+|---|---|---|---|
+| POST | `/api/auth/login` | Anyone | Log in with `{ email, password }`; returns a token and the user |
+| GET | `/api/auth/me` | Logged in | The logged-in user |
+| GET | `/api/grades` | Logged in | A lecturer gets the grades they entered; a student gets their own |
+| GET | `/api/grades/students` | Lecturer | The students to choose from when adding a grade |
+| POST | `/api/grades` | Lecturer | Add a grade |
+| PUT | `/api/grades/:id` | Lecturer | Edit a grade they entered |
+| DELETE | `/api/grades/:id` | Lecturer | Delete a grade they entered |
+| POST | `/api/attendance/sessions` | TA | Open a session; the server creates the session code |
+| GET | `/api/attendance/sessions` | TA | The sessions they opened |
+| PUT | `/api/attendance/sessions/:id/close` | TA | Close a session |
+| GET | `/api/attendance/sessions/:id/records` | TA | Who attended a session |
+| POST | `/api/attendance/mark` | Student | Mark themselves present with `{ sessionCode }` |
+| GET | `/api/attendance/my` | Student | Their attendance records, totals by course and warnings |
+| GET | `/api/academic-requests` | Student | Their exam requests |
+| POST | `/api/academic-requests` | Student | Submit an exam excuse (and make-up request) |
+| PUT | `/api/academic-requests/:id` | Student | Edit a pending request |
+| PATCH | `/api/academic-requests/:id/withdraw` | Student | Withdraw a pending request |
+| GET | `/api/listings` | Student | Available marketplace listings |
+| GET | `/api/listings/mine` | Student | Their own listings |
+| POST | `/api/listings` | Student | Create a listing |
+| PUT | `/api/listings/:id` | Student | Edit their own listing |
+| PATCH | `/api/listings/:id/sold` | Student | Mark their own listing as sold |
+| DELETE | `/api/listings/:id` | Student | Delete their own listing |
+
+### Security
+
+- Passwords are hashed with bcrypt; the plain password is never stored.
+- Login returns a JWT that expires after 7 days.
+- After 10 failed logins for one email within 15 minutes, that email is blocked from the same address for the rest of the 15 minutes.
+- There is no registration route, so nobody can create an account through the API.
+
+## 7. Run it locally
+
+### Prerequisites
+
+- Node.js 18 or newer
+- A MongoDB Atlas cluster. Add your IP address to its Network Access list, or the server cannot connect.
+
+
 
 ### Back end
 
@@ -151,6 +210,8 @@ to `backend/test-users.credentials.txt`. Running it again skips accounts that al
 
 To create one more account: `npm run create-user -- <email> <student|ta|lecturer> "<Full Name>"`.
 It prints the new account's password.
+
+To change the role of an existing account: `npm run set-role -- <email> <student|ta|lecturer>`.
 
 | Variable in `.env` | What it is |
 |---|---|
