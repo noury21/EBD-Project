@@ -22,7 +22,7 @@ GIU App is a university services web application for students and staff (TAs and
 
 ### 3.1 The full product
 
-- Student self-registration and secure login. Staff accounts (teaching assistants and lecturers) are created by the university; nobody can choose a staff role when registering.
+- Secure login for students and staff. There is no public registration: the university creates every account (students, teaching assistants and lecturers) and gives each user their email and password.
 - Role-based dashboards and permissions for students, teaching assistants, and lecturers.
 - Students can view their current and previous grades and academic transcript.
 - Lecturers can enter, edit, and delete quiz, assignment, project, lab test, midterm, and final grades for students in their assigned courses.
@@ -43,11 +43,18 @@ The schedules, food court ordering and the additional services above are built a
 
 | # | Use case | What the user does | What they see | What is stored |
 |---|---|---|---|---|
-| 1 | Registration and login | Registers with name, email and password; logs in with email and password, and logs out | Their home page, with their name and role-based links in the header | A User, with the password hashed (and a role: a new account is always a student) |
+| 1 | Login | Logs in with the email and password the university gave them, and logs out. Accounts are created by the university, not by self-registration. | Their home page, with their name and role-based links in the header | A User with a name, email, role (student, TA or lecturer) and the password hashed |
 | 2 | Enter and check grades | A lecturer adds a grade for a student in one of the courses they are assigned to (a quiz, assignment, project, lab test, midterm or final), edits it, or deletes it. A student opens their grades, sees each course's grades by type, and picks a previous semester to see its grades. | Lecturers see the grades they entered. Students see only their own grades and results. | A Grade document linked to the student, course, and the lecturer who entered it. |
 | 3 | Mark and show attendance | A teaching assistant opens an attendance session for one of the courses and tutorial groups they are assigned to, picks each student from a list and records them as attended or absent, then closes the session. | Teaching assistants see session details and attendance records. Students see their attendance by course and any absence warning. | An AttendanceSession document and Attendance documents linking each student to the relevant session. |
 | 4 | Submit an exam excuse and make-up registration request | A student submits an excuse for a midterm or final exam, provides the reason and supporting-document link, and indicates whether they request make-up registration. The student can edit or withdraw a request while it is pending. | The student sees confirmation, their submitted requests, and each request's current status. Staff review/approval is outside this course use case. | An AcademicRequest document linked to the student, including exam details, reason, attachment link, make-up request, and status. |
 | 5 | Sell items on the marketplace | A student creates a listing, edits their own listing, marks it as sold, or deletes it. Other students browse available listings. Purchase requests are part of the full product but are not built in this course. | Students see available listings and a “My listings” view showing their own listings and their status. | A Listing document linked to the seller, including item details, price, condition, contact information, and availability status. |
+
+**Changes from the approved plan (Submission 1), agreed in writing with our TA on 8 December 2026:**
+
+- Use case 1: login only. There is no self-registration: the university creates every account.
+- Use case 2: grades have a type (quiz, assignment, project, lab test, midterm or final), students can pick a previous semester, and lecturers can only grade the courses they are assigned to.
+- Use case 3: students no longer enter a session code. The teaching assistant picks each student from a list and records them as attended or absent, only in the courses and tutorial groups they are assigned to.
+- Sections 3.3 (who can use what), 3.4 (extra campus services) and 7 (API) were added.
 
 Each lecturer is assigned the courses they teach, and can only add grades in those courses (the server refuses any other course). Each teaching assistant is assigned the courses and tutorial groups they teach, and can only open sessions for those. Each of them sees and changes only the grades or sessions they created.
 
@@ -55,7 +62,6 @@ Each lecturer is assigned the courses they teach, and can only add grades in tho
 
 | Page | Student | Teaching assistant | Lecturer |
 |---|---|---|---|
-| Register | ✓ (new accounts are students) | | |
 | Log in, home page, log out | ✓ | ✓ | ✓ |
 | Grades | Their own grades, by course and type, for this or a previous semester | | The grades they entered (edit, delete) |
 | Add a grade | | | ✓ |
@@ -219,7 +225,7 @@ The app runs on http://localhost:5173.
 
 ### Log in
 
-You can register a student account on the Register page. To try every role, `npm run seed-users` creates these test accounts, prints each email with its password, and saves them to `backend/test-users.credentials.txt` (not committed to git):
+There is no registration page: the university creates every account. `npm run seed-users` creates these test accounts, prints each email with its password, and saves them to `backend/test-users.credentials.txt` (not committed to git):
 
 | Role | Emails | What to try |
 |---|---|---|
@@ -242,13 +248,12 @@ Everyone can also use the Food court, Carpooling and the other campus services f
 
 ## 7. API
 
-Every route except `/api/health`, register and login needs the header `Authorization: Bearer <token>`, using the token returned by register or login.
+Every route except `/api/health` and login needs the header `Authorization: Bearer <token>`, using the token returned by login.
 
 `GET /api/health` returns `{ "status": "ok" }` (200) when the API is running.
 
 | Method | Path | Who | What it does |
 |---|---|---|---|
-| POST | `/api/auth/register` | Anyone | Create a student account with `{ name, email, password }`; returns 201 with a token and the user |
 | POST | `/api/auth/login` | Anyone | Log in with `{ email, password }`; returns a token and the user |
 | GET | `/api/auth/me` | Logged in | The logged-in user |
 | GET | `/api/grades` | Logged in | A lecturer gets the grades they entered; a student gets their own |
@@ -281,7 +286,7 @@ Every route except `/api/health`, register and login needs the header `Authoriza
 - Passwords are hashed with bcrypt; the plain password is never stored.
 - Login returns a JWT that expires after 7 days.
 - After 10 failed logins for one email within 15 minutes, that email is blocked from the same address for the rest of the 15 minutes.
-- Registration always creates a student: the role is never read from the request, so nobody can register as a TA or lecturer.
+- There is no registration route, so nobody can create an account through the API.
 
 ### Extra campus services
 

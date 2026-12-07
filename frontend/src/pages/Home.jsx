@@ -52,10 +52,7 @@ export default function Home() {
           <span className="hero-tag">🇩🇪 German International University</span>
           <h1>Welcome to <span className="gold">GIU</span> App</h1>
           <p>Academic and campus services for GIU students and staff, all in one place.</p>
-          <div className="hero-actions">
-            <Link to="/login" className="btn">Log in</Link>
-            <Link to="/register" className="btn">Register as a student</Link>
-          </div>
+          <Link to="/login" className="btn">Log in with your university account</Link>
         </section>
 
         <div className="tiles home-tiles">
